@@ -1,0 +1,427 @@
+--- before/Example_2027.tex
++++ after/Example_2027.tex
+@@ -1,5 +1,5 @@
+ % Main file. Compile with: latexmk -pdf Example_2027.tex
+-% Original IEEE Aerospace class, author order, and numbering conventions retained.
++% Original IEEE Aerospace class and numbering conventions retained; author order updated by request.
+ \documentclass[twocolumn,letterpaper]{IEEEAerospaceCLS}
+ \usepackage[]{graphicx}
+ \usepackage{amsmath,amssymb,booktabs,array,tabularx}
+@@ -39,13 +39,13 @@
+ \newcommand{\code}[1]{\texttt{#1}}
+ \newcommand{\ind}{\mathbf{1}}
+ \pdfminorversion=7
+-\hypersetup{pdftitle={Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory},pdfauthor={Selimhan Dagtas; Abdelrahman Elfikky; Muzakkiruddin Ahmed Mohammed}}
++\hypersetup{pdftitle={Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory},pdfauthor={Selimhan Dagtas; Muzakkiruddin Ahmed Mohammed; Abdelrahman Elfikky}}
+ \begin{document}
+ \title{Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory}
+ \author{%
+ \begin{tabular}{@{}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{}}
+-Selimhan Dagtas & Abdelrahman Elfikky & Muzakkiruddin Ahmed Mohammed\\
+-sedagtas@ualr.edu & aelfikky1@ualr.edu & mmohammed6@ualr.edu
++Selimhan Dagtas & Muzakkiruddin Ahmed Mohammed & Abdelrahman Elfikky\\
++sedagtas@ualr.edu & mmohammed6@ualr.edu & aelfikky1@ualr.edu
+ \end{tabular}\\[5pt]
+ School of Computer and Information Sciences\\
+ University of Arkansas at Little Rock\\
+@@ -54,7 +54,7 @@
+ \maketitle
+ \thispagestyle{plain}\pagestyle{plain}
+ \begin{abstract}
+-Global Navigation Satellite System (GNSS) spoofing can corrupt the navigation estimates that guide an autonomous unmanned aerial vehicle (UAV). Weak, persistent manipulation is particularly challenging when an alarm depends on a single current score. This paper investigates kinematic memory: combining a GNSS--inertial measurement unit (IMU) consistency feature with a leaky cumulative-sum (CUSUM) detector. We examine a PX4--Gazebo software-in-the-loop corpus containing 40 flights, equally divided among nominal, step, ramp, and low-acceleration stealth conditions. The implemented feature is a smoothed scalar difference between horizontal GNSS-derived acceleration magnitude and body-axis IMU acceleration magnitude. It is a physics-motivated proxy, not a fully attitude- and gravity-compensated vector residual. The comparison uses this same feature for Isolation Forest, a one-sided standardized threshold labeled Mahalanobis in the code, and leaky CUSUM. We specify the implemented preprocessing, parameters, alarm latching, and evaluation conventions, and derive the accumulation rule's finite sensitivity limit. Under the archived protocol, CUSUM obtains mean F1 scores of 0.823, 0.739, and 0.538 for step, ramp, and stealth, respectively, compared with 0.676, 0.574, and 0.000 for the standardized threshold. Neither detector produces a recorded false-alert flight. Isolation Forest achieves higher F1 scores, but alarms in all ten nominal flights and before the evaluation label boundary in 24 of 30 attacked flights. Its reported mean delays are consequently based on only one, two, and three eligible flights. Furthermore, the evaluation labels begin at 20 seconds, whereas the original figures mark 25 seconds; these conventions cannot establish physical attack-to-alarm delay without clock alignment. The results support a limited benefit of leaky accumulation over the configured standardized threshold, not universal superiority over machine learning. The contribution is an implementation-grounded assessment of sensor consistency and temporal evidence, with explicit limits on physical interpretation, timing, and generalization.
++Global Navigation Satellite System (GNSS) spoofing can corrupt the navigation estimates that guide an autonomous unmanned aerial vehicle (UAV). Weak, persistent manipulation is particularly challenging when an alarm depends on a single current score. This paper investigates kinematic memory: combining a GNSS--inertial measurement unit (IMU) consistency feature with a leaky cumulative-sum (CUSUM) detector. We examine a PX4--Gazebo software-in-the-loop corpus containing 40 flights, equally divided among nominal, step, ramp, and low-acceleration stealth conditions. The implemented feature is a smoothed scalar difference between horizontal GNSS-derived acceleration magnitude and body-axis IMU acceleration magnitude. It is a physics-motivated proxy, not a fully attitude- and gravity-compensated vector residual. The comparison uses this same feature for Isolation Forest, a one-sided standardized threshold labeled Mahalanobis in the code, and leaky CUSUM. We specify the implemented preprocessing, parameters, alarm latching, and evaluation conventions, and derive the accumulation rule's finite sensitivity limit. Under the archived protocol, CUSUM obtains mean F1 scores of 0.823, 0.739, and 0.538 for step, ramp, and stealth, respectively, compared with 0.676, 0.574, and 0.000 for the standardized threshold. Neither detector produces a recorded false-alert flight. Isolation Forest achieves higher F1 scores, but alarms in all ten nominal flights and before the evaluation label boundary in 24 of 30 attacked flights. Its reported mean delays are consequently based on only one, two, and three eligible flights. Attacks begin 25 seconds after mission takeoff, as confirmed by the authors. Archived metrics have not been recomputed against this onset and do not establish takeoff-referenced latencies. The results support a limited benefit of leaky accumulation over the configured standardized threshold, not universal superiority over machine learning. The contribution is an implementation-grounded assessment of sensor consistency and temporal evidence, with explicit limits on physical interpretation, timing, and generalization.
+ \end{abstract}
+ \tableofcontents
+ \input{sections/01_introduction}
+--- before/README.md
++++ after/README.md
+@@ -3,6 +3,14 @@
+ **Main manuscript:** `Example_2027.tex`  
+ **Compiled manuscript:** `Example_2027.pdf`  
+ **Length:** 12 US-letter pages, including front matter, figures, tables, acknowledgements, author biographies with photographs, and references.
++
++## Current revision: takeoff-referenced timing and author order
++
++All attack onsets in the active manuscript and displayed figures are **25 seconds after mission takeoff** (`t=0` is takeoff). The repeated-step description uses 25, 33, 41, and 49 seconds. Figure 1 uses mission time rather than injection-relative time; its equations and attack amplitudes are unchanged. The other experimental curve coordinates are unchanged, with axes labeled using the author-confirmed takeoff reference.
++
++Author order: **Selimhan Dagtas; Muzakkiruddin Ahmed Mohammed; Abdelrahman Elfikky**. The title block, emails, biographies, photographs, and PDF metadata follow this order.
++
++The benchmark CSV, numerical table, and archived metrics are not recalculated. Their earlier evaluation convention is explicitly distinguished from the corrected 25-second protocol. See `notes/TIMING_AUTHOR_ORDER_UPDATE.md` for provenance and validation. Historical audit notes describe earlier drafts and are not the current experimental timing specification.
+ 
+ ## Compile
+ 
+@@ -28,7 +36,7 @@
+ - `literature_review.tex`: revised five-part literature review.
+ - `sections/`: introduction, threat model, methodology, experimental setup, results, discussion, conclusion, and author-supplied biographies.
+ - `authors/`: publication-layout headshots and the unchanged supplied originals.
+-- `figure_sources/results_floats.tex`: unchanged results illustrations queued before their discussion so that they do not interrupt the biographies.
++- `figure_sources/results_floats.tex`: results figures and captions, with clarified takeoff timing, queued before their discussion so they do not interrupt the biographies.
+ - `references_manual.tex`: 29 numbered references, ordered by first citation.
+ - `figures/`: vector PDF plots and PNG previews. The manuscript contains six numbered figures, including multi-panel figures.
+ - `figure_sources/architecture.tex`: editable TikZ architecture diagram.
+@@ -68,4 +76,4 @@
+ 
+ ## Before submission
+ 
+-Read `notes/AUTHOR_CHECKS.md`. The source is ready to compile, but scientific submission still requires author confirmation of clock alignment, interpretation of the implemented feature, experiment provenance, the generating injector revision and repeated-step event logs, final author approval, and conference-specific details. The paper openly documents the limitations rather than presenting unresolved quantities as validated results.
++Read `notes/TIMING_AUTHOR_ORDER_UPDATE.md` first, then the historical checks in `notes/AUTHOR_CHECKS.md`. The source is ready to compile, but scientific submission still requires author confirmation of clock alignment, interpretation of the implemented feature, experiment provenance, the generating injector revision and repeated-step event logs, final author approval, and conference-specific details. The paper openly documents the limitations rather than presenting unresolved quantities as validated results.
+--- before/figure_sources/results_floats.tex
++++ after/figure_sources/results_floats.tex
+@@ -2,11 +2,11 @@
+ % Queue wide result illustrations early, preserving their numbering and order.
+ \begin{table*}[!t]
+ \centering
+-\caption{Archived results across ten flights per condition. F1 uses latched predictions. Delay is conditional on detection with no recorded false alert and is measured from the 20 s label boundary, not a verified injection onset. $n_D$ is the number of contributing flights.}
++\caption{Archived results across ten flights per condition; not recomputed for the clarified onset of 25 s after takeoff. F1 uses latched predictions. Delays retain the archive's reference and eligibility rule, not verified takeoff-aligned latency. $n_D$ counts contributing flights.}
+ \label{tab:results}
+ \begin{tabular}{@{}llrrrr@{}}
+ \toprule
+-Condition & Detector & Mean F1 & Mean delay (s) & $n_D$ & False-alert flights\\
++Condition & Detector & Mean F1 & Archived delay (s) & $n_D$ & False-alert flights\\
+ \midrule
+ Nominal & Isolation Forest & 0.000$^a$ & --- & 0 & 10\\
+  & Leaky CUSUM & 0.000$^a$ & --- & 0 & 0\\
+@@ -33,21 +33,21 @@
+ \includegraphics[width=\textwidth]{figures/stealth_residual.pdf}
+ \includegraphics[width=\textwidth]{figures/stealth_z.pdf}
+ \includegraphics[width=\textwidth]{figures/stealth_cusum.pdf}
+-\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. The dotted vertical line marks attack start at 25 s; the evaluation-label boundary is not drawn.}
++\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. Time is measured from mission takeoff; the dotted line marks attack start at 25 s. Earlier excursions are pre-attack behavior.}
+ \label{fig:stealth}
+ \end{figure*}
+ 
+ \begin{figure*}[!t]
+ \centering
+ \includegraphics[width=\textwidth]{figures/cusum_profiles.pdf}
+-\caption{Representative unlatched CUSUM states in the required condition order. Paths are preserved from the original vector export. The original upper display limit of 30 is retained; an off-scale peak is not reconstructed or interpreted quantitatively.}
++\caption{Representative unlatched CUSUM states, with time measured from mission takeoff and attack start marked at 25 s. Paths are preserved from the original vector export. The original upper display limit of 30 is retained; an off-scale peak is not reconstructed or interpreted quantitatively.}
+ \label{fig:cusumprofiles}
+ \end{figure*}
+ 
+ \begin{figure*}[!t]
+ \centering
+ \includegraphics[width=\textwidth]{figures/navigation_error.pdf}
+-\caption{East-axis EKF estimation error against simulator ground truth, not physical displacement from the commanded route. The curves preserve the supplied vector traces. No mitigation action or safe recovery is demonstrated by this figure.}
++\caption{East-axis EKF estimation error against simulator ground truth, not physical displacement from the commanded route. Time is measured from mission takeoff; attack start is marked at 25 s. The supplied curves are unchanged. No mitigation action or safe recovery is demonstrated.}
+ \label{fig:error}
+ \end{figure*}
+ 
+--- before/scripts/build_figures.py
++++ after/scripts/build_figures.py
+@@ -37,6 +37,7 @@
+ CONDITION_COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']
+ MARKER_COLOR = '#666666'
+ THRESHOLD_COLOR = '#333333'
++ATTACK_START_S = 25.0  # Confirmed by authors: seconds after mission takeoff.
+ 
+ 
+ def archived_metrics() -> pd.DataFrame:
+@@ -146,15 +147,16 @@
+ 
+ def markers(ax):
+     # Author-specified attack-start marker; evaluation labels are not modified.
+-    ax.axvline(25, color=MARKER_COLOR, linestyle=':', linewidth=1.1,
+-               label='Attack start: 25 s')
++    ax.axvline(ATTACK_START_S, color=MARKER_COLOR, linestyle=':', linewidth=1.1,
++               label=f'Attack start: {ATTACK_START_S:g} s')
+ 
+ 
+ def make_figures():
+     frame=archived_metrics()
+     tr=extract_traces()
+-    # Analytical profiles: independent of the archived trace time origins.
+-    tau=np.r_[np.linspace(-2,-.001,15),0.,np.linspace(.001,25,300)]
++    # Preserve the injector equations; express their abscissa in takeoff time.
++    tau=np.r_[np.linspace(-ATTACK_START_S,-.001,100),0.,np.linspace(.001,25,300)]
++    mission_time = tau + ATTACK_START_S
+     active=tau>0
+     tp=np.maximum(tau,0)
+     biases_p=[np.zeros_like(tau),15.*active,.5*.25*tp**2,.5*.05*tp**2]
+@@ -162,14 +164,15 @@
+     for name,values,ylabel in [('attack_position',biases_p,'East-position bias\n(m)'),
+                                 ('attack_velocity',biases_v,'East-velocity bias\n(m/s)')]:
+         fig,ax=canvas(height=2.48)
+-        ax.set_position([.18,.24,.78,.54])
++        ax.set_position([.18,.24,.78,.47])
+         for j,y in enumerate(values):
+-            ax.plot(tau,y,color=CONDITION_COLORS[j],linestyle='-',label=NAMES[j])
+-        ax.set_xlim(-2,25)
+-        ax.set_xlabel(r'Time after injection, $\tau$ (s)')
++            ax.plot(mission_time,y,color=CONDITION_COLORS[j],linestyle='-',label=NAMES[j])
++        markers(ax)
++        ax.set_xlim(0,50)
++        ax.set_xlabel('Time after mission takeoff (s)')
+         ax.set_ylabel(ylabel)
+         handles, labels = ax.get_legend_handles_labels()
+-        order = [0,2,1,3]
++        order = [0,2,4,1,3]
+         ax.legend([handles[i] for i in order], [labels[i] for i in order],
+                   loc='lower left',bbox_to_anchor=(0,1.02),borderaxespad=0.,
+                   frameon=False,ncol=2,handlelength=2.,columnspacing=1.1)
+@@ -196,7 +199,7 @@
+         if kind=='cusum':
+             ax.axhline(10,color=THRESHOLD_COLOR,linestyle='--',linewidth=.9)
+             ax.text(49.2,10.8,r'$h=10$',ha='right',fontsize=10)
+-        ax.set(xlim=(0,50),ylim=limits,xlabel='Time in archived plot (s)',ylabel=ylabel)
++        ax.set(xlim=(0,50),ylim=limits,xlabel='Time after mission takeoff (s)',ylabel=ylabel)
+         handles, labels = ax.get_legend_handles_labels()
+         # Matplotlib fills columns first: reorder handles so the first row
+         # reads Nominal, Step, Ramp, Stealth from left to right.
+@@ -226,7 +229,7 @@
+         if kind=='stealth_cusum':
+             ax.axhline(10,color=THRESHOLD_COLOR,linestyle='--',linewidth=.9,label='CUSUM threshold: 10')
+         markers(ax)
+-        ax.set(xlim=(0,50),ylim=ylim,xlabel='Time in archived plot (s)',ylabel=ylabel)
++        ax.set(xlim=(0,50),ylim=ylim,xlabel='Time after mission takeoff (s)',ylabel=ylabel)
+         handles, labels = ax.get_legend_handles_labels()
+         # The shared time markers are identified in the first panel and caption.
+         # Keep all legends outside the data axes, within the fixed-size canvas.
+@@ -277,8 +280,9 @@
+       'time_series':'Line vertices extracted from supplied vector PDFs, not raw telemetry. Axis-mapped coordinates are approximate plotting geometry; use archived CSV for metrics.',
+       'analytic_figures':['attack_position','attack_velocity','analytic_cusum'],
+       'order':NAMES,
+-      'time_markers':{'25 s':'Attack start, as specified by the author; only plotted vertical event marker'},
+-      'evaluation_labels':'Archived 20 s evaluation boundary is unchanged and not plotted.',
++      'time_markers':{'25 s':'Attack start measured from mission takeoff, confirmed by the authors; only plotted vertical event marker'},
++      'evaluation_labels':'Original benchmark labels and numeric metrics are preserved, not recomputed against the clarified takeoff-referenced 25 s onset.',
++      'mission_time_reference':'Mission takeoff is t=0; attack onset is t=25 s, based on the authors confirmation.',
+       'source_plot_clipping':'CUSUM comparison retains original upper limit 30; clipped step peak is not reconstructed.'}
+     (DATA/'PROVENANCE.json').write_text(json.dumps(provenance,indent=2))
+     print(agg)
+--- before/sections/03_threat_model.tex
++++ after/sections/03_threat_model.tex
+@@ -5,7 +5,7 @@
+ The fixed schedules do not adapt to the EKF's current innovations. Consequently, ``stealth'' denotes the low-acceleration experimental condition, not an optimization guarantee against every gate or detector. The IMU is assumed uncompromised, but not physically perfect: body orientation, gravity projection, and sensor noise can still affect the feature. Detection identifies an inconsistency; it does not by itself establish malicious intent rather than a sensor or processing fault.
+ 
+ \subsection{Attack Vectors}
+-Let $\tau$ be elapsed time after injection begins in the injector's own clock. Before onset, the east-position bias $b_p$ and east-velocity bias $b_v$ are zero. Writing $p$ and $v$ for the unmodified east-position and east-velocity values, the transmitted values are
++Let $t$ be time since mission takeoff, $t_0=25$ s the confirmed attack onset, and $\tau=t-t_0$ time relative to injection. Before onset, the east-position bias $b_p$ and east-velocity bias $b_v$ are zero. Writing $p$ and $v$ for the unmodified east-position and east-velocity values, the transmitted values are
+ \begin{equation}
+  p'=p+b_p(\tau),\qquad v'=v+b_v(\tau).
+  \label{eq:injection}
+@@ -34,11 +34,11 @@
+ \centering
+ \includegraphics[width=\columnwidth]{figures/attack_position.pdf}\hfill
+ \includegraphics[width=\columnwidth]{figures/attack_velocity.pdf}
+-\caption{Analytical profiles generated from the archived injector equations: east-position bias (left) and east-velocity bias (right). These curves are commanded measurement offsets, not measured vehicle displacement. The horizontal origin is the injector onset. The Step curve represents the released fixed-offset rule, not the author-reported recurrent-step schedule in Section~\ref{sec:repeatedstep}.}
++\caption{Analytical profiles generated from the archived injector equations: east-position bias (left) and east-velocity bias (right). These curves are commanded measurement offsets, not measured vehicle displacement. Time is measured from mission takeoff; the dotted line marks injection onset at $t_0=25$ s. The Step curve represents the released fixed-offset rule, not the author-reported recurrent-step schedule in Section~\ref{sec:repeatedstep}.}
+ \label{fig:attacks}
+ \end{figure*}
+ 
+ \subsection{Stealth Spoofing and Observability}
+ A persistent velocity-bias slope can create acceleration disagreement, but acceleration-only monitoring cannot detect every position manipulation. For example, a consistent position bias $b_p=c\tau$ and velocity bias $b_v=c$ adds no acceleration after onset. No amount of accumulation can recover evidence absent from the feature. In the implemented magnitude proxy, direction is also discarded, so the acceleration-bias magnitude need not equal the observed mismatch. Figure~\ref{fig:attacks} therefore defines the archived injector inputs, not a universal ordering of detector difficulty.
+ 
+-The injector executable uses a 25 s delay relative to its first received message, measured with wall-clock time. The evaluation uses a separate log-relative time origin. Section~\ref{sec:timing} preserves this distinction when interpreting the 20 s evaluation boundary and the original 25 s figure marker.
++All attacks begin 25 s after mission takeoff; nominal remains attack-free. Section~\ref{sec:timing} distinguishes this timing from the earlier benchmark-label convention.
+--- before/sections/04_methodology.tex
++++ after/sections/04_methodology.tex
+@@ -9,17 +9,17 @@
+ \label{fig:architecture}
+ \end{figure*}
+ 
+-The extraction stage reads GNSS velocity, body-axis accelerometer values, EKF local position, ground-truth position, and estimator diagnostic topics from ULog files. The synchronization stage removes duplicate timestamps, resamples to 20 ms bins, linearly interpolates missing values, and discards incomplete rows. Its retained time axis starts at the first complete sample. Evaluation then keeps samples with $t\leq50$ s~\cite{projectcode}. Although the helper is named ``crash truncation,'' it applies a fixed time limit, not a detected-crash boundary.
++The extraction stage reads GNSS velocity, body-axis accelerometer values, EKF local position, ground-truth position, and estimator diagnostic topics from ULog files. The synchronization stage removes duplicate timestamps, resamples to 20 ms bins, linearly interpolates missing values, and discards incomplete rows. The archive retains 50 s from its first complete sample~\cite{projectcode}. Takeoff-referenced evaluation requires aligning this log clock before applying the $t_0=25$ s onset. Although the helper is named ``crash truncation,'' it applies a fixed time limit, not a detected-crash boundary.
+ 
+ \subsection{Repeated-Step Protocol and Interpretation}\label{sec:repeatedstep}
+-Unlike a persistent bias introduced once, recurrent steps introduce further discontinuities. For the representative Step trace in Figure~\ref{fig:error}, the authors report position-bias steps every 8 s, directed opposite to the spoof-induced velocity drift. The objective was to model an attacker who repeatedly revises the false position rather than retaining one offset.
++Unlike a single persistent bias, recurrent steps introduce further discontinuities. For Figure~\ref{fig:error}, the authors report position-bias steps beginning 25 s after mission takeoff and repeated every 8 s, opposite to the spoof-induced velocity drift. This models repeated revision of the false position rather than one retained offset.
+ 
+-Let $\tau_j$ denote a reported update time, $\Delta p_j$ its signed change in position bias, and $v_d$ the signed velocity drift. The reported timing and direction constraints are
++Let $t_j$ be the takeoff-referenced time of step $j$, $\Delta p_j$ its signed position-bias change, and $v_d$ the signed velocity drift. Then
+ \begin{equation}
+- \tau_{j+1}-\tau_j=8\ \mathrm{s},\qquad \Delta p_j v_d<0.
++ t_j=(25+8j)\ \mathrm{s},\quad j=0,1,2,\ldots,\qquad \Delta p_j v_d<0.
+  \label{eq:repeatstep}
+ \end{equation}
+-The 8 s interval is a scenario parameter, not a measured real-world frequency or EKF recovery time. These constraints do not determine the first update time or individual amplitudes, nor imply access to the estimator's internal state.
++Updates occur at 25, 33, 41, and 49 s. The 8 s interval is a scenario parameter, not a measured real-world frequency or EKF recovery time. Neither individual amplitudes nor access to estimator internals follow from this schedule.
+ 
+ The intended stress on navigation correction is repeated disagreement between position and velocity evidence. A velocity-biased prediction can gradually displace the position estimate; a counter-directed position update, if assimilated, can move that estimate back, after which the velocity bias can again promote divergence. This can produce repeated growth and drops in absolute estimation error without instantaneous physical relocation of the UAV. It is a plausible mechanism, not proof that each step is accepted or an innovation gate bypassed. Moreover, the CUSUM input is the acceleration-magnitude residual, not position error. A position-only step need not directly create a GNSS-velocity derivative, so repeated drops in Figure~\ref{fig:error} do not require corresponding peaks in Figure~\ref{fig:cusumprofiles}.
+ 
+@@ -91,14 +91,14 @@
+  \widehat y_k=\max_{0\leq i\leq k}d_i.
+  \label{eq:latch}
+ \end{equation}
+-Algorithm~\ref{alg:evaluation} summarizes the implemented ordering of these operations. Once any detector fires, every remaining sample is labeled positive. Consequently, the comparison is not between systems with and without all memory. Every system has temporal preprocessing and an alarm latch; CUSUM alone adds a continuously updated evidence magnitude. This distinction is essential when interpreting both the traces and F1.
++Algorithm~\ref{alg:evaluation} uses the clarified takeoff-aligned labels; the archived benchmark has not been rerun. Once any detector fires, every remaining sample is labeled positive. Consequently, the comparison is not between systems with and without all memory. Every system has temporal preprocessing and an alarm latch; CUSUM alone adds a continuously updated evidence magnitude. This distinction is essential when interpreting both the traces and F1.
+ 
+ 
+ \begin{algorithm}[t]
+-\caption{Archived detector evaluation}\label{alg:evaluation}
++\caption{Detector evaluation with takeoff-aligned timing}\label{alg:evaluation}
+ \begin{algorithmic}[1]
+-\Require Synchronized flights; $\Delta t=0.02$ s
+-\State Retain $t\leq50$ s in every flight.
++\Require Synchronized flights; $\Delta t=0.02$ s; $t_0=25$ s
++\State Align timestamps to mission takeoff; retain $t\leq50$ s.
+ \State Compute $x_k$ using (\ref{eq:gradient})--(\ref{eq:proxy}).
+ \State Pool all nominal $x_k$; fit $\mu$, $\sigma$, and forest.
+ \For{each flight}
+@@ -111,7 +111,7 @@
+     \State Set $C_k\gets\ind\{S>10\}$.
+     \State Update each latch by (\ref{eq:latch}).
+   \EndFor
+-  \State Apply nominal or 20 s attack labels.
++  \State Set $y_k=0$ if nominal, else $y_k=\ind\{t_k\geq t_0\}$.
+   \State Record rounded F1 and false-alert flag $B_f$.
+   \State Record delay only if detected and $B_f=0$.
+ \EndFor
+@@ -152,4 +152,4 @@
+  T=-\Delta t/\ln\lambda\simeq0.123\ \mathrm{s}.
+  \label{eq:memory}
+ \end{equation}
+-Its half-life is approximately 0.085 s. These values describe decay of stored evidence, not complete pipeline latency. They also show that a reported delay near 19 s should not be described as 19 s of uninterrupted accumulation: the state can repeatedly decay while waiting for sufficiently strong recent evidence. Only the scalar update is constant in memory and arithmetic per sample. End-to-end computational latency and causal deployment have not been measured.
++Its half-life is approximately 0.085 s. These values describe decay of stored evidence, not complete pipeline latency. They also show that a long reported delay should not be described as uninterrupted accumulation: the state can repeatedly decay while waiting for sufficiently strong recent evidence. Only the scalar update is constant in memory and arithmetic per sample. End-to-end computational latency and causal deployment have not been measured.
+--- before/sections/05_experimental_setup.tex
++++ after/sections/05_experimental_setup.tex
+@@ -6,14 +6,15 @@
+ 
+ \begin{table}[t]
+ \centering
+-\caption{Recorded analysis configuration. Nominal statistics are computed from logs, not present as numeric constants in the metrics archive.}
++\caption{Analysis configuration and clarified attack timing. Nominal statistics are computed from logs, not present as numeric constants in the metrics archive.}
+ \label{tab:config}
+ \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+ \toprule
+ Item & Value or behavior\\
+ \midrule
+ Flights & 10 per category; 40 total\\
+-Retained interval & Log-relative $t\leq50$ s\\
++Attack onset & 25 s after mission takeoff\\
++Retained archive & First 50 s of the log record\\
+ Resampling & 20 ms bins; linear interpolation\\
+ GNSS magnitude mean & 10 samples; partial window allowed\\
+ Residual mean & 25 samples; partial window allowed\\
+@@ -30,38 +31,37 @@
+ 
+ \input{figure_sources/results_floats}
+ 
+-\subsection{Timing and Label Conventions}\label{sec:timing}
+-In every attacked record, the evaluation assigns
++\subsection{Mission Time and Attack Labels}\label{sec:timing}
++The authors confirm that $t=0$ is mission takeoff and all attacks begin at $t_0=25$ s. The corresponding labels are
+ \begin{equation}
+- y_k=\ind\{t_k\geq20\ \mathrm{s}\};
+- \quad y_k=0\ \text{throughout a nominal record}.
++ y_k=\ind\{t_k\geq t_0\},\qquad t_0=25\ \mathrm{s},
+  \label{eq:labels}
+ \end{equation}
+-By contrast, the original figures draw an injection marker at 25 s, and the injector executable waits 25 s from its first message in wall-clock time. Synchronization defines a new log-relative origin after resampling. The available summary and plots do not establish a common-clock mapping among these events~\cite{projectcode}.
++with $y_k=0$ throughout nominal flights. Figure axes and onset markers use this takeoff reference. Injection-relative time is $\tau=t-25$ s, not an alternative onset. The repeated-step schedule also starts at 25 s, followed by 8 s intervals.
+ 
+-We retain the archived label convention rather than retrospectively shift the reported metrics. The time-series figures mark attack start at 25 s; the 20 s evaluation-label boundary is not drawn. The archived evaluation labels remain unchanged, and their clock alignment must still be established. A detector crossing near plotted $t=39$ s corresponds to about 19 s relative to the evaluation boundary, explaining the otherwise apparent discrepancy with the stealth benchmark. Subtracting five seconds from every delay would not be justified without event alignment.
++The benchmark CSV used an earlier label convention. Table~\ref{tab:results} preserves its F1 scores, false-alert counts, delays, and eligible-flight counts; these have not been recomputed against (\ref{eq:labels}). Corrected metrics require aligning raw logs to takeoff and reapplying labels and eligibility rules. Moving the label boundary can change both sample classifications and the flights contributing to a delay mean.
+ 
+ \subsection{Metrics and Their Denominators}
+-F1 is computed per flight from the latched sample predictions:
++For a specified labeling convention, per-flight F1 uses latched predictions:
+ \begin{equation}
+  F1=\frac{2TP}{2TP+FP+FN}.
+  \label{eq:f1}
+ \end{equation}
+-The code uses \code{zero\_division=0}, so a nominal record with no positive labels and no predicted positives returns zero by convention~\cite{sklearnf1}. Nominal F1 should therefore not be interpreted as poor attack detection. Per-flight values are rounded to three decimals before category means are calculated.
++The code uses \code{zero\_division=0}; a nominal record with no positive labels or predictions returns zero by convention~\cite{sklearnf1}, not evidence of poor attack detection. Archived per-flight values are rounded to three decimals before averaging.
+ 
+-The archived false-positive field is a flight indicator,
++The false-positive field is a flight indicator,
+ \begin{equation}
+  B_f=\ind\{\exists k:\ y_k=0\ \text{and}\ \widehat y_k=1\}.
+  \label{eq:fpflight}
+ \end{equation}
+-Its category sum counts \emph{flights with at least one false alert}, not false-positive samples or independent alarm episodes. Each category has ten flights. A rate per flight-hour cannot be recovered by interpreting this sum as a sample count.
++Its sum counts \emph{flights with at least one false alert}, not positive samples or independent alarm episodes. Each category contains ten flights. A flight-hour rate cannot be recovered from this count alone. Under (\ref{eq:labels}), any alarm before 25 s is a pre-attack false alert.
+ 
+-A delay is recorded only for attacked flights with at least one true-positive sample and $B_f=0$. Let $t_a$ be the first positive-prediction time in such a flight. Its recorded delay is
++For an attacked flight with a detection and $B_f=0$, let $t_a$ be its first positive-prediction time measured from takeoff. The attack-to-alarm delay is
+ \begin{equation}
+- D_f=t_a-20\ \mathrm{s}.
++ D_f=t_a-t_0=t_a-25\ \mathrm{s}.
+  \label{eq:delay}
+ \end{equation}
+-Other delays are missing, including detected flights that had an earlier false alert. The reported category mean excludes missing values. We display the number of eligible flights, $n_D$, beside each mean so that these conditional quantities are not mistaken for averages over ten equally valid detections.
++Pre-onset alarms are false alerts, not negative delays. Missed attacks and flights with false alerts are excluded from the conditional mean. Table~\ref{tab:results} retains the archive's original delay reference and eligibility decisions, not a recalculation using (\ref{eq:delay}); $n_D$ displays its contributing-flight count.
+ 
+ \subsection{Evidence Provenance}
+ The numerical analysis uses the existing benchmark CSV, not newly generated flights. Sample standard deviations and eligible counts are derived from those archived per-flight records. The time-series figures are redrawn from the supplied vector exports; their paths are not raw telemetry and are not used to recompute F1 or onset times. The code-defined injection profiles and the constant-input CUSUM response are analytical illustrations, clearly separated from experimental traces. The original plot's CUSUM ceiling is retained where an exported peak is clipped.
+--- before/sections/06_results.tex
++++ after/sections/06_results.tex
+@@ -1,6 +1,6 @@
+ \section{Results}\label{sec:results}
+ \subsection{Aggregate Comparison}
+-Table~\ref{tab:results} reproduces the reported means in the order Nominal, Step, Ramp, and Stealth, while adding the eligible-delay denominator. F1 and the flight-level false-alert counts must be read together: Isolation Forest's high F1 does not coexist with a clean nominal alarm history.
++Table~\ref{tab:results} reproduces the reported means in the order Nominal, Step, Ramp, and Stealth, while adding the eligible-delay denominator. These archive values have not been recomputed for the 25 s onset. F1 and flight-level false-alert counts must be read together: Isolation Forest's high F1 does not coexist with a clean nominal alarm history.
+ 
+ 
+ 
+@@ -10,18 +10,18 @@
+ \subsection{Nominal, Step, and Ramp Conditions}
+ In nominal flight, upper-$z$ and CUSUM each have zero recorded false-alert flights, whereas Isolation Forest has ten. Because these nominal data also fit the detectors, this finding is not an independent generalization test. Nevertheless, it directly shows that the selected forest threshold combined with latching does not provide a clean nominal operating point in this corpus. A single unusual sample can cause the rest of a flight to remain in alarm.
+ 
+-For Step, CUSUM's mean F1 is 0.823 and its mean eligible delay is 8.858 s, versus 0.676 and 14.688 s for upper-$z$. Both have $n_D=10$ and no recorded false-alert flights. CUSUM's per-flight delays range from 7.08 to 14.62 s, with sample standard deviation 3.013 s. Two later alarms account for much of this variability. An aggregate mean alone would hide the distinction between early and late step responses. Isolation Forest's 3.200 s reported delay comes from only one eligible flight; the other nine contain pre-boundary alarms.
++For Step, CUSUM's archived mean F1 is 0.823 and its archived mean eligible delay is 8.858 s, versus 0.676 and 14.688 s for upper-$z$. Both have $n_D=10$ and no recorded false-alert flights. CUSUM's per-flight delays range from 7.08 to 14.62 s, with sample standard deviation 3.013 s. Two later alarms account for much of this variability. An aggregate mean alone would hide the distinction between early and late step responses. Isolation Forest's 3.200 s reported delay comes from only one eligible flight; the other nine contain pre-boundary alarms.
+ 
+ For Ramp, CUSUM again improves the archived F1 and delay relative to upper-$z$: 0.739 versus 0.574, and 12.406 versus 17.942 s. CUSUM delays range from 11.90 to 12.86 s, with sample standard deviation 0.388 s. Both detectors again have ten eligible flights. Isolation Forest reaches mean F1 0.990 but has eight false-alert flights; its 0.320 s delay is the mean of only two eligible observations. These summaries establish comparisons at the implemented thresholds, not a matched-risk ranking of detector families.
+ 
+ \subsection{Stealth Condition and Sequential Evidence}
+ For the low-acceleration Stealth condition, the upper-$z$ baseline produces no detections within the retained records. CUSUM has nonzero F1 in all ten records, mean F1 0.538, and mean eligible delay 18.968 s. Its delay range is 18.56--19.56 s, with sample standard deviation 0.336 s. This supports the specific claim that the configured accumulation rule can detect evidence missed by the configured upper threshold under the archived labeling scheme. It does not support describing the delay as minimal.
+ 
+-Figure~\ref{fig:stealth} shows the representative first stealth flight. The standardized score remains below three, while a later interval supports $S_k>10$. Earlier residual excursions and CUSUM rises also occur, including activity around the label boundary. The accumulator repeatedly returns toward zero rather than steadily rising from onset. This behavior is consistent with the short memory and finite sensitivity in (\ref{eq:boundary})--(\ref{eq:memory}). The first archived eligible alarm is at $t=39$ s, giving a 19.00 s delay relative to the label boundary.
++Figure~\ref{fig:stealth} shows the representative first stealth flight. The standardized score remains below three, while a later interval supports $S_k>10$. Earlier residual excursions and CUSUM rises also occur, including pre-attack activity before 25 s. The accumulator repeatedly returns toward zero rather than steadily rising from onset. This behavior is consistent with the short memory and finite sensitivity in (\ref{eq:boundary})--(\ref{eq:memory}). The plotted crossing near $t=39$ s is approximately 14 s after onset. This figure-read interval does not replace the archived aggregate delay.
+ 
+ 
+ 
+-Isolation Forest has mean stealth F1 0.994, but seven of its ten records contain false alerts before the evaluation boundary. The 0.160 s mean delay uses only three records, with individual values 0.00, 0.12, and 0.36 s. The nonzero F1 of the other seven records follows partly from the latched alarm persisting into the positive-label interval. It is therefore incorrect either to report that the forest entirely fails to label stealth samples or to interpret its F1 as evidence of reliable attack-specific warning.
++Isolation Forest has mean stealth F1 0.994, but seven of its ten records contain false alerts under the archived evaluation convention. The 0.160 s mean delay uses only three records, with individual values 0.00, 0.12, and 0.36 s. The nonzero F1 of the other seven records follows partly from the latched alarm persisting into the positive-label interval. It is therefore incorrect either to report that the forest entirely fails to label stealth samples or to interpret its F1 as evidence of reliable attack-specific warning.
+ 
+ \subsection{Cross-Profile State and Navigation Error}
+ Figure~\ref{fig:cusumprofiles} compares unlatched CUSUM states for the representative first flights. Nominal peaks approach the threshold without crossing it. The attack traces show different first crossings and later peaks; the existence of large later values does not imply that the corresponding first warning was immediate. A latched prediction remains positive even when the plotted state later drops below threshold.
+@@ -33,6 +33,6 @@
+  e_k=|\widehat p_k-p_k|.
+  \label{eq:error}
+ \end{equation}
+-It measures east-axis navigation estimation error. The representative ramp and stealth traces increase, while the step trace includes abrupt drops. The author-reported counter-directed, 8 s step sequence offers a possible explanation, as discussed in Section~\ref{sec:repeatedstep}; attribution of individual drops still requires aligned injector events and estimator-reset information. The drops are not instantaneous physical corrections of the UAV. Although corrupted estimates can drive unwanted motion, actual trajectory displacement relative to the commanded route is a different quantity and is not established by this plot.
++It measures east-axis navigation estimation error. The representative ramp and stealth traces increase, while the step trace includes abrupt drops. The author-reported counter-directed step sequence, beginning at 25 s and repeating every 8 s, offers a possible explanation, as discussed in Section~\ref{sec:repeatedstep}; attribution of individual drops still requires aligned injector events and estimator-reset information. The drops are not instantaneous physical corrections of the UAV. Although corrupted estimates can drive unwanted motion, actual trajectory displacement relative to the commanded route is a different quantity and is not established by this plot.
+ 
+ 
+--- before/sections/07_discussion.tex
++++ after/sections/07_discussion.tex
+@@ -7,7 +7,7 @@
+  F1=\frac{2P}{2P+B}.
+  \label{eq:latchbias}
+ \end{equation}
+-A false alarm shortly before the boundary can therefore yield F1 close to one. For illustration, with 30 s of positive labels and a latch beginning 0.5 s early, equal-rate sampling gives F1 approximately 0.992. This is a mathematical example, not a reconstructed flight. It explains why high archived F1 can coexist with many false-alert flights. Conditional delay exclusion compounds the issue by removing those flights from the reported delay mean.
++A false alarm shortly before the boundary can therefore yield F1 close to one. For illustration, with 25 s of positive labels following the 25 s onset and a latch beginning 0.5 s early, equal-rate sampling gives F1 approximately 0.990. This is a mathematical example, not a reconstructed flight. It explains why high archived F1 can coexist with many false-alert flights. Conditional delay exclusion compounds the issue by removing those flights from the reported delay mean.
+ 
+ \subsection{Physical and Temporal Interpretation}
+ The original motivation remains valid: independent motion evidence can complement navigation statistics. However, the magnitude proxy has directional and frame limitations, and its nominal distribution contains maneuver-dependent peaks. Leakage discounts old evidence; it does not identify wind, benign motion, or spoofing semantically. A persistent calibration bias can accumulate, while sufficiently weak sustained evidence cannot cross the finite threshold. The phrase ``sub-threshold'' must specify which threshold and which feature it concerns.
+@@ -19,4 +19,4 @@
+ \subsection{Validation Boundary and Reproducibility}
+ The ten nominal calibration flights are reused in evaluation; flight-to-flight variations and physical noise seeds are not fully documented. The archived parameter setting is a single operating point. No non-leaky CUSUM, EWMA ablation, matched false-alert sweep, or significance test is reported as completed. Consequently, the experiment does not isolate an optimal forgetting factor or demonstrate that leakage is preferable to every other form of memory.
+ 
+-A direct validation of the existing objective should first align injector events and logs, reserve separate nominal flights for calibration and testing, and evaluate first alarms without concealing pre-onset alerts. It should preserve the scalar implementation as a baseline while checking the frame-compensation issue, report per-flight outcomes and exposure time, and measure a causal implementation. These steps validate the same detector question; they do not require a different research direction. Until they are performed, the results are an informative SITL case study rather than evidence of deployment-ready navigation protection.
++A direct validation of the existing objective should align raw logs to takeoff, recompute labels and eligibility using the confirmed 25 s onset, reserve separate nominal flights for calibration and testing, and evaluate first alarms without concealing pre-onset alerts. It should preserve the scalar implementation as a baseline while checking the frame-compensation issue, report per-flight outcomes and exposure time, and measure a causal implementation. These steps validate the same detector question; they do not require a different research direction. Until they are performed, the results are an informative SITL case study rather than evidence of deployment-ready navigation protection.
+--- before/sections/08_conclusion.tex
++++ after/sections/08_conclusion.tex
+@@ -1,4 +1,4 @@
+ \section{Conclusion}\label{sec:conclusion}
+ This paper investigated kinematic memory for UAV GNSS-spoofing detection using a shared GNSS--IMU magnitude-consistency feature and leaky CUSUM. Across the archived 40-flight SITL corpus, the configured accumulator improves the reported F1 and delay over the one-sided standardized threshold and detects all ten labeled low-acceleration records that this threshold misses. Isolation Forest achieves higher sample-level F1, but its frequent early and nominal alarms, together with latching and conditional delay reporting, prevent interpreting those scores as a clean reliability advantage.
+ 
+-The implementation analysis clarifies both the promise and the boundary of the method. Leaky accumulation can respond to sustained standardized evidence below the snapshot threshold, but its state has a finite steady response and short effective memory. The physical feature is a magnitude proxy, and the archived timing conventions do not establish physical attack-to-alarm latency. The supported contribution is therefore an interpretable, implementation-grounded assessment of residual evidence and sequential decisions, not a universal failure claim about machine learning or a demonstrated real-time recovery system.
++The implementation analysis clarifies both the promise and the boundary of the method. Leaky accumulation can respond to sustained standardized evidence below the snapshot threshold, but its state has a finite steady response and short effective memory. The physical feature is a magnitude proxy. Attacks begin 25 s after mission takeoff, as confirmed by the authors; archived metrics still require takeoff-aligned re-evaluation before being reported as physical attack-to-alarm performance. The supported contribution is therefore an interpretable, implementation-grounded assessment of residual evidence and sequential decisions, not a universal failure claim about machine learning or a demonstrated real-time recovery system.
+--- before/sections/09_biographies.tex
++++ after/sections/09_biographies.tex
+@@ -4,10 +4,10 @@
+ received his bachelor's degree in Aerospace Engineering from Middle East Technical University, Turkey, in 2023 and his master's degree in Information Science from the University of Arkansas at Little Rock in 2025. He is currently pursuing a Ph.D. in Information Science at the University of Arkansas at Little Rock. His research focuses on robust and efficient algorithms for single-UAV and UAV-swarm operations. He applies data science and cybersecurity techniques to improve the operational reliability and resilience of unmanned aerial systems.
+ \end{biographywithpic}
+ 
++\begin{biographywithpic}{Muzakkiruddin Ahmed Mohammed}{authors/muzakkiruddin_ahmed_mohammed.jpg}
++is pursuing a Ph.D. in Computer and Information Science at the University of Arkansas at Little Rock, USA. He received his M.S. in Information Quality from the same university in 2025 and holds a bachelor's degree in Electrical and Electronics Engineering. He serves as an Instructor and Researcher with the CDOIQ Program and as an AI Lead at the Center for Entity Resolution and Information Quality (ERIQ). His research focuses on artificial intelligence, large language models (LLMs), industrial data, data governance, agentic AI, model quantization, data architecture, and data integration, with particular emphasis on applying AI and LLMs to industrial data management, data quality, and enterprise data systems.
++\end{biographywithpic}
++
+ \begin{biographywithpic}{Abdelrahman Elfikky}{authors/abdelrahman_elfikky.jpg}
+ received his Ph.D. in Electrical and Computer Engineering from the University of California, Santa Cruz, USA, in 2024. He is currently an Assistant Professor of Computer Science at the University of Arkansas at Little Rock. Previously, he was a Postdoctoral Researcher in Electrical and Computer Engineering at the University of California, Santa Cruz. His research focuses on artificial intelligence, machine learning, deep learning, and trustworthy AI, with particular emphasis on anomaly detection, cybersecurity, continual learning, and efficient AI for edge and resource-constrained systems. His work investigates methods for improving the robustness, reliability, adaptability, and computational efficiency of intelligent systems operating under imperfect, changing, or adversarial conditions. His research also covers representation learning, data quality, and AI-driven decision-making in cyber-physical and data-intensive applications.
+ \end{biographywithpic}
+-
+-\begin{biographywithpic}{Muzakkiruddin Ahmed Mohammed}{authors/muzakkiruddin_ahmed_mohammed.jpg}
+-is pursuing a Ph.D. in Computer and Information Science at the University of Arkansas at Little Rock, USA. He received his M.S. in Information Quality from the same university in 2025 and holds a bachelor's degree in Electrical and Electronics Engineering. He serves as an Instructor and Researcher with the CDOIQ Program and as an AI Lead at the Center for Entity Resolution and Information Quality (ERIQ). His research focuses on artificial intelligence, large language models (LLMs), industrial data, data governance, agentic AI, model quantization, data architecture, and data integration, with particular emphasis on applying AI and LLMs to industrial data management, data quality, and enterprise data systems.
+-\end{biographywithpic}

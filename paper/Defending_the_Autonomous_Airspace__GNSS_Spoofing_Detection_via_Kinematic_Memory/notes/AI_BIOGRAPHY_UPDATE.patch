@@ -1,0 +1,53 @@
+--- before/Example_2027.tex
++++ after/Example_2027.tex
+@@ -72,10 +72,14 @@
+ \vspace{3.5mm}
+ This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center.\par
+ \end{minipage}
++\par\medskip
++OpenAI GPT-6 Astra assisted with language refinement, manuscript drafting and organization, literature synthesis, code interpretation, mathematical exposition, and figure preparation. The authors developed the underlying research and supplied the original experimental data. They retain responsibility for verifying all analyses, interpretations, and substantive content of the final manuscript.\par
+ \par
+ \input{sections/09_biographies}
+ \bibliographystyle{IEEEtran}
+ \begin{thebibliography}{99}
++% Compact inter-entry spacing; preserve the class font, margins, and citation style.
++\setlength{\itemsep}{0pt plus 0.5pt}
+ \input{references_manual}
+ \end{thebibliography}
+ \end{document}
+--- before/sections/09_biographies.tex
++++ after/sections/09_biographies.tex
+@@ -1,7 +1,7 @@
+ % Author-supplied biographies and photographs. Author order follows the title.
+ \thebiography
+ \begin{biographywithpic}{Selimhan Dagtas}{authors/selimhan_dagtas.jpg}
+-received his bachelor's degree in Aerospace Engineering from Middle East Technical University, Turkey, in 2023 and his master's degree in Information Science from the University of Arkansas at Little Rock in 2025. He is currently pursuing a Ph.D. in Information Science at the University of Arkansas at Little Rock. His research focuses on robust and efficient algorithms for single-UAV and UAV-swarm operations. He applies data science and cybersecurity techniques to improve the operational reliability and resilience of unmanned aerial systems.
++received his bachelor's degree in Aerospace Engineering from Middle East Technical University, Turkey, in 2023 and his master's degree in Information Science from the University of Arkansas at Little Rock in 2025. He is currently pursuing a Ph.D. in Information Science at the University of Arkansas at Little Rock. His research focuses on developing robust and efficient algorithms for single-drone and drone-swarm operations. At the COSMOS Research Center, he worked primarily with the Bias and Toxicity teams, developing data engineering pipelines to extract and analyze data on how modern social media algorithms handle and distribute content. His expertise lies in applying data science and cybersecurity techniques to support the reliable and secure operation of UAV systems. His dual background in aerospace engineering and data engineering provides a strong foundation for researching and developing advanced algorithms for autonomous drone systems.
+ \end{biographywithpic}
+ 
+ \begin{biographywithpic}{Muzakkiruddin Ahmed Mohammed}{authors/muzakkiruddin_ahmed_mohammed.jpg}
+--- before/README.md
++++ after/README.md
+@@ -4,7 +4,15 @@
+ **Compiled manuscript:** `Example_2027.pdf`  
+ **Length:** 12 US-letter pages, including front matter, figures, tables, acknowledgements, author biographies with photographs, and references.
+ 
+-## Current revision: takeoff-referenced timing and author order
++## Current revision: AI disclosure and expanded Selimhan Dagtas biography
++
++The acknowledgments now include an AI-use disclosure describing the assistance actually used in this project: language refinement, manuscript drafting and organization, literature synthesis, code interpretation, mathematical exposition, and figure preparation. It attributes the underlying research and original experimental data to the authors and retains their responsibility for verification. It does not describe the assistance as solely grammatical.
++
++Selimhan Dagtas's biography now includes the author-supplied COSMOS Research Center experience with the Bias and Toxicity teams, social-media data engineering pipelines, and the connection between his aerospace and data-engineering background and autonomous UAV research. The other biographies and all supplied portraits are unchanged.
++
++All research sections, experimental data, figures, equations, funding acknowledgments, and the author order are unchanged from the preceding revision. Bibliography inter-entry spacing is locally compacted to retain 12 pages; the class file, text size, margins, line spacing, reference content, and citation style are unchanged. See `notes/AI_BIOGRAPHY_UPDATE.md` and `notes/AI_BIOGRAPHY_VALIDATION.json`.
++
++## Previous revision: takeoff-referenced timing and author order
+ 
+ All attack onsets in the active manuscript and displayed figures are **25 seconds after mission takeoff** (`t=0` is takeoff). The repeated-step description uses 25, 33, 41, and 49 seconds. Figure 1 uses mission time rather than injection-relative time; its equations and attack amplitudes are unchanged. The other experimental curve coordinates are unchanged, with axes labeled using the author-confirmed takeoff reference.
+ 
+@@ -76,4 +84,4 @@
+ 
+ ## Before submission
+ 
+-Read `notes/TIMING_AUTHOR_ORDER_UPDATE.md` first, then the historical checks in `notes/AUTHOR_CHECKS.md`. The source is ready to compile, but scientific submission still requires author confirmation of clock alignment, interpretation of the implemented feature, experiment provenance, the generating injector revision and repeated-step event logs, final author approval, and conference-specific details. The paper openly documents the limitations rather than presenting unresolved quantities as validated results.
++Read `notes/AI_BIOGRAPHY_UPDATE.md` first, followed by `notes/TIMING_AUTHOR_ORDER_UPDATE.md` and the historical checks in `notes/AUTHOR_CHECKS.md`. The source is ready to compile, but scientific submission still requires author confirmation of clock alignment, interpretation of the implemented feature, experiment provenance, the generating injector revision and repeated-step event logs, final author approval, and conference-specific details. The paper openly documents the limitations rather than presenting unresolved quantities as validated results.

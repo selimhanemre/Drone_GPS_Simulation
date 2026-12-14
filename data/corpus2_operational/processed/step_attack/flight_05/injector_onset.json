@@ -1,0 +1,6 @@
+{
+  "mode": "step_attack",
+  "arm_sim_us": 13336000,
+  "commanded_attack_sim_epoch_us": 43336000,
+  "first_spoofed_sim_us": 43436000
+}

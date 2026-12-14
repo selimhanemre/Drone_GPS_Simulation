@@ -1,0 +1,43 @@
+\section{Threat Model}\label{sec:threat}
+\subsection{Adversary Capabilities}
+The adversary intercepts simulated Gazebo NavSat messages before PX4 consumes them and injects offsets into the east-position and east-velocity channels. Other sensors, autopilot flight code, and simulator ground truth remain untouched~\cite{projectcode}. The threat represents online measurement manipulation rather than training-set poisoning, RF jamming, or physical receiver capture.
+
+The injected profiles follow fixed time schedules rather than adapting dynamically to the EKF's innovations. Thus, \emph{stealth} denotes a low-acceleration spoofing regime ($0.05~\text{m/s}^2 \approx 0.005g$, equivalent to only $0.29^\circ$ of EKF roll/pitch tilt) designed to remain small relative to typical flight uncertainty, not a mathematical guarantee against every possible estimator check. The IMU is assumed uncompromised, though body rotation, gravity projection, and realistic sensor noise still affect consistency checks.
+
+\subsection{Attack Vectors}
+Let $t$ denote time since mission takeoff, $t_0$ the attack onset, and $\tau=t-t_0$ time relative to injection. Before onset, the east-position bias $b_p$ and east-velocity bias $b_v$ are zero. Writing $p$ and $v$ for the unmodified east position and east velocity, the spoofed measurements are
+\begin{equation}
+ p'=p+b_p(\tau),\qquad v'=v+b_v(\tau).
+ \label{eq:injection}
+\end{equation}
+Position bias is converted to a longitude offset using the local latitude and WGS-84 Earth radius $6{,}378{,}137$~m. Table~\ref{tab:attacks} and Figure~\ref{fig:attacks} summarize the evaluated attack schedules. ``Ramp'' refers to a linear velocity-bias slope ($0.25~\text{m/s}^2$) and quadratic position bias, while ``Stealth'' reduces the acceleration slope fivefold to $0.05~\text{m/s}^2$.
+
+\begin{table}[t]
+\centering
+\caption{Evaluated spoofing profiles for $\tau>0$. Nominal remains zero throughout.}
+\label{tab:attacks}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Condition & $b_p(\tau)$, m & $b_v(\tau)$, m/s\\
+\midrule
+Nominal & $0$ & $0$\\
+Step & $15$ & $5$\\
+Periodic Step (Corpus II) & $15(-1)^{\lfloor \tau/8\rfloor}$ & $5$\\
+Ramp & $\tfrac12(0.25)\tau^2$ & $0.25\tau$\\
+Stealth & $\tfrac12(0.05)\tau^2$ & $0.05\tau$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/attack_position.pdf}\hfill
+\includegraphics[width=\columnwidth]{figures/attack_velocity.pdf}
+\caption{Commanded east-axis spoofing offsets relative to takeoff: position bias (left) and velocity bias (right), shown for the baseline onset $t_0=30$~s.}
+\label{fig:attacks}
+\end{figure*}
+
+In Corpus~I (40 archived \code{.ulg} runs), manual terminal startup placed actual onset roughly 18--20~s after takeoff and injected velocity bias without longitude displacement; PX4 EKF2 periodically reset its local position every 8--9~s during Step attacks once accumulated position innovations exceeded timeout thresholds. In Corpus~II (our synchronized operational flights), a single automated orchestrator locks attack arming via PX4's liftoff state to simulator packet timestamps (\code{NavSat.header.stamp}) for a $30.0$~s onset, applies consistent position and velocity biases across all attack profiles, and includes an explicit 8~s periodic counter-step schedule ($b_p = 15(-1)^{\lfloor \tau/8\rfloor}$~m, $b_v=5$~m/s) in Figure~\ref{fig:attacks} aligned near PX4's 8--9~s innovation timeout cadence to contrast persistent single-step offsets against alternating position--velocity conflict.
+
+\subsection{Stealth Spoofing and Observability}
+Acceleration-based consistency cannot detect every conceivable manipulation. A purely kinematic constant-velocity shift ($b_p=c\tau$, $b_v=c$) creates an impulse only at onset and zero acceleration disagreement afterward. Likewise, discarding direction in a magnitude-only residual $\|\Delta\mathbf{v}_G\|_2-\|\Delta\mathbf{v}_I\|_2$ misses any spoofed increment vector lying on the equal-speed circle $\|\Delta\mathbf{v}_G\|_2=\|\Delta\mathbf{v}_I\|_2$ (including cross-track offsets during strong forward flight or exact symmetric mirror velocities). Section~\ref{sec:results} quantifies this directional tradeoff against post-takeoff yaw-calibrated vector residuals. Figure~\ref{fig:attacks} defines all tested injector profiles while acknowledging these physical observability bounds.

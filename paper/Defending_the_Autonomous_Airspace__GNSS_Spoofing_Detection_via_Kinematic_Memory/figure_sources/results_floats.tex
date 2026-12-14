@@ -1,0 +1,87 @@
+% Result tables and IEEE 10pt figures placed cleanly near Experimental Setup / Results.
+\begin{table*}[!t]
+\centering
+\caption{Corpus~I (40 baseline flights, 5-fold out-of-sample CV) at \code{0pct\_Train\_FAR} ($D_f$ is mean delay on clean detections).}
+\label{tab:results_c1}
+{\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\textwidth}{@{}Xccccccccc@{}}
+\toprule
+Detector & \shortstack{Nom.\\FA} & \shortstack{Step\\$P_D$} & \shortstack{Step\\$D_f$ (s)} & \shortstack{Ramp\\$P_D$} & \shortstack{Ramp\\$D_f$ (s)} & \shortstack{Stealth\\$P_D$} & \shortstack{Stealth\\$D_f$ (s)} & \shortstack{Stealth\\F1} & \shortstack{Stealth\\AUC}\\
+\midrule
+PX4 EKF2 Gate ($\mathrm{TR}>1.0$) & 0.00 & 1.00 & 0.052 & 0.50 & 26.88 & 0.00 & --- & 0.000 & 0.724\\
+PX4 EKF2 Gate (Matched) & 0.10 & 1.00 & 0.052 & 1.00 & 7.11 & 1.00 & 26.21 & 0.004 & 0.724\\
+EKF2 $\chi^2$ Leaky CUSUM & 0.10 & 1.00 & 0.052 & 1.00 & 2.53 & 0.30 & 2.58 & 0.005 & 0.537\\
+2D Proxy Upper-$z$ & 0.00 & 1.00 & 0.138 & 1.00 & 11.22 & 0.20 & 29.00 & 0.002 & 0.569\\
+2D Proxy IsoForest & 0.00 & 0.00 & --- & 0.00 & --- & 0.00 & --- & 0.000 & 0.805\\
+2D Proxy Leaky CUSUM & 0.00 & 1.00 & 0.256 & 1.00 & 3.87 & 0.22 & 14.33 & 0.002 & 0.560\\
+\midrule
+3D Strapdown Upper-$z$ & 0.10 & 1.00 & 0.006 & 0.98 & 0.77 & 1.00 & 4.25 & 0.107 & 0.833\\
+3D Strapdown IsoForest & 0.00 & 0.00 & --- & 0.00 & --- & 0.00 & --- & 0.000 & 0.821\\
+3D Strapdown EWMA & 0.10 & 1.00 & 0.006 & 1.00 & 0.90 & 1.00 & 2.51 & 0.734 & 0.920\\
+3D Strapdown CUSUM ($\lambda=1$) & 0.20 & 1.00 & 0.006 & 0.98 & 0.91 & 1.00 & 2.65 & \textbf{0.939} & \textbf{0.967}\\
+\textbf{3D Strapdown Leaky CUSUM} & 0.10 & \textbf{1.00} & \textbf{0.006} & \textbf{1.00} & \textbf{0.85} & \textbf{1.00} & \textbf{2.49} & 0.797 & 0.889\\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Corpus~II (47 synchronized agile + 10~Hz noisy GNSS flights, 5-fold CV) at \code{0pct\_Train\_FAR}: clean $P_D$ and ($D_f$~s).}
+\label{tab:results_c2}
+{\small\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}Xccccccc@{}}
+\toprule
+Detector & \shortstack{Nom.\\FA} & \shortstack{Step\\$P_D$ ($D_f$ s)} & \shortstack{Per.-Step\\$P_D$ ($D_f$ s)} & \shortstack{Ramp\\$P_D$ ($D_f$ s)} & \shortstack{Stealth\\$P_D$ ($D_f$ s)} & \shortstack{Stealth\\F1} & \shortstack{Stealth\\AUC}\\
+\midrule
+PX4 EKF2 Gate ($\mathrm{TR}>1.0$) & 0.00 & 1.00 (0.051) & 1.00 (0.052) & 0.00 (---) & 0.00 (---) & 0.000 & 0.524\\
+PX4 EKF2 Gate (Matched) & 0.00 & 0.88 (0.051) & 0.88 (0.051) & 0.38 (12.95) & 0.13 (32.86) & 0.001 & 0.524\\
+EKF2 $\chi^2$ Leaky CUSUM & 0.07 & 0.88 (0.051) & 0.88 (0.051) & 0.38 (23.84) & 0.00 (---) & 0.000 & 0.495\\
+2D Proxy Upper-$z$ & 0.07 & 0.98 (0.145) & 0.98 (0.140) & 0.00 (---) & 0.00 (---) & 0.000 & 0.553\\
+2D Proxy IsoForest & 0.00 & 0.00 (---) & 0.00 (---) & 0.00 (---) & 0.00 (---) & 0.000 & 0.588\\
+2D Proxy Leaky CUSUM & 0.07 & 0.98 (0.284) & 0.98 (0.278) & 0.00 (---) & 0.00 (---) & 0.000 & 0.479\\
+\midrule
+3D Strapdown Upper-$z$ & 0.00 & \textbf{1.00} (0.008) & \textbf{1.00} (0.012) & \textbf{1.00} (1.84) & 0.63 (21.03) & 0.016 & 0.756\\
+3D Strapdown IsoForest & 0.00 & 0.00 (---) & 0.00 (---) & 0.00 (---) & 0.00 (---) & 0.000 & 0.718\\
+3D Strapdown EWMA & 0.07 & \textbf{1.00} (0.008) & \textbf{1.00} (0.012) & \textbf{1.00} (1.14) & 0.88 (4.73) & 0.560 & \textbf{0.942}\\
+3D Strapdown CUSUM ($\lambda=1$) & 0.07 & 0.88 (0.007) & \textbf{1.00} (0.012) & 0.88 (1.11) & 0.65 (4.98) & \textbf{0.663} & 0.872\\
+\textbf{3D Strapdown Leaky CUSUM} & 0.07 & \textbf{1.00} (0.008) & \textbf{1.00} (0.012) & \textbf{1.00} (1.11) & \textbf{1.00} (5.22) & 0.299 & 0.793\\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/stealth_residual.pdf}
+\includegraphics[width=\textwidth]{figures/stealth_z.pdf}
+\includegraphics[width=\textwidth]{figures/stealth_cusum.pdf}
+\caption{Representative Corpus~II stealth flight (\code{flight\_01}). Top: 2D scalar proxy (gray) suffers large maneuver spikes while the 3D strapdown residual (red) stays near the noise floor ($\mu_3=0.024~\text{m/s}^2$). Middle: 3D standardized score $z_k$. Bottom: unlatched leaky CUSUM $S_k$ ($\lambda=0.85,\beta=1.5$) crossing the \code{0pct\_Train\_FAR} threshold after attack onset.}
+\label{fig:stealth}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/cusum_profiles.pdf}
+\caption{Unlatched 3D leaky CUSUM states across all five Corpus~II profiles relative to mission takeoff ($t_w=5$~s warmup; onset at $\sim 30.1$~s).}
+\label{fig:cusumprofiles}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/navigation_error.pdf}
+\caption{East-axis PX4 EKF estimation error $e_k=|\hat p_k-p_k|$ relative to ground truth in Corpus~II. Ramp and Stealth cause monotonic drift, whereas even a single Step attack induces an 8--9~s sawtooth pattern because PX4 EKF2 periodically resets local position to the $+15$~m spoofed GNSS fix upon innovation timeout before drifting again at $+5$~m/s.}
+\label{fig:error}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/matched_far_delay.pdf}
+\caption{Corpus~II stealth performance: mean per-flight ROC curves with mean AUC in parentheses (left), and matched \code{0pct\_Train\_FAR} clean detection rates for Ramp and Stealth attacks (right).}
+\label{fig:matchedfar}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/sensitivity_heatmap.pdf}
+\caption{Corpus~II out-of-sample 5-fold CV parameter sensitivity on Stealth attack at \code{0pct\_Train\_FAR} across forgetting factor $\lambda$ and reference offset $\beta$: clean detection rate (left) and conditional mean latency over detected runs (right).}
+\label{fig:sensitivity}
+\end{figure*}

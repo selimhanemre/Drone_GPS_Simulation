@@ -1,0 +1,358 @@
+--- original/Example_2027.tex
++++ revised/Example_2027.tex
+@@ -75,8 +75,12 @@
+ \input{sections/06_results}
+ \input{sections/07_discussion}
+ \input{sections/08_conclusion}
++\par
++\noindent\begin{minipage}{\columnwidth}
+ \acknowledgements
+-ChatGPT assisted with language revision, literature organization, code interpretation, mathematical exposition, and figure-production scripts. The reported flight measurements are existing project outputs; no new flight experiments were generated for this manuscript. Technical responsibility for the final publication remains with the authors.
++This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center.\par
++\end{minipage}
++\par
+ \thebiography
+ \noindent\textbf{Selimhan Dagtas} is affiliated with the University of Arkansas Little Rock.\\
+ \textbf{Abdelrahman Elfikky} is affiliated with the University of Arkansas Little Rock.\\
+--- original/sections/03_threat_model.tex
++++ revised/sections/03_threat_model.tex
+@@ -5,9 +5,9 @@
+ The fixed schedules do not adapt to the EKF's current innovations. Consequently, ``stealth'' denotes the low-acceleration experimental condition, not an optimization guarantee against every gate or detector. The IMU is assumed uncompromised, but not physically perfect: body orientation, gravity projection, and sensor noise can still affect the feature. Detection identifies an inconsistency; it does not by itself establish malicious intent rather than a sensor or processing fault.
+ 
+ \subsection{Attack Vectors}
+-Let $\tau$ be elapsed time after injection begins in the injector's own clock. Before onset, the east-position bias $b_p$ and east-velocity bias $b_v$ are zero. The transmitted values are
++Let $\tau$ be elapsed time after injection begins in the injector's own clock. Before onset, the east-position bias $b_p$ and east-velocity bias $b_v$ are zero. Writing $p$ and $v$ for the unmodified east-position and east-velocity values, the transmitted values are
+ \begin{equation}
+- p'_E=p_E+b_p(\tau),\qquad v'_E=v_E+b_v(\tau).
++ p'=p+b_p(\tau),\qquad v'=v+b_v(\tau).
+  \label{eq:injection}
+ \end{equation}
+ The code implements position bias as a longitude offset using the local latitude and an Earth-radius constant of $6{,}378{,}137$ m. The four profiles are specified in Table~\ref{tab:attacks}. ``Ramp'' refers to a linear increase in velocity bias and therefore a quadratic increase in position bias, not a linear position offset.
+--- original/sections/04_methodology.tex
++++ revised/sections/04_methodology.tex
+@@ -12,18 +12,17 @@
+ The extraction stage reads GNSS velocity, body-axis accelerometer values, EKF local position, ground-truth position, and estimator diagnostic topics from ULog files. The synchronization stage removes duplicate timestamps, resamples to 20 ms bins, linearly interpolates missing values, and discards incomplete rows. Its retained time axis starts at the first complete sample. Evaluation then keeps samples with $t\leq50$ s~\cite{projectcode}. Although the helper is named ``crash truncation,'' it applies a fixed time limit, not a detected-crash boundary.
+ 
+ \subsection{Physical Residual and Implemented Proxy}
+-The ideal physical comparison uses navigation-frame acceleration. With body specific force $\mathbf f^b$, accelerometer bias $\mathbf b_f$, body-to-navigation rotation $R_b^n$, and gravity $\mathbf g^n$, the inertial acceleration is
++The ideal physical comparison uses navigation-frame acceleration. With body-frame specific force $\mathbf f$ and bias $\mathbf b$, body-to-navigation rotation $R$, and navigation-frame gravity $\mathbf g$, the inertial acceleration and residual are
+ \begin{equation}
+- \mathbf a_I^n=R_b^n(\mathbf f^b-\mathbf b_f)+\mathbf g^n,
+- \qquad \mathbf r^n=\dot{\mathbf v}_G^n-\mathbf a_I^n.
++ \mathbf a_I=R(\mathbf f-\mathbf b)+\mathbf g,
++ \qquad \mathbf r=\dot{\mathbf v}_G-\mathbf a_I.
+  \label{eq:ideal}
+ \end{equation}
+-This expresses the physical motivation, not a computation present in the released analysis. PX4's sensor message describes accelerometer measurements in the body frame~\cite{px4imu}; the project extraction does not provide the attitude and compensation pipeline required by (\ref{eq:ideal}).
++Here, $\mathbf v_G$, $\mathbf a_I$, and $\mathbf r$ are in the navigation frame. This expresses the physical motivation, not a computation present in the released analysis. PX4's sensor message describes accelerometer measurements in the body frame~\cite{px4imu}; the project extraction does not provide the attitude and compensation pipeline required by (\ref{eq:ideal}).
+ 
+-The implemented feature instead compares horizontal magnitudes. Let $v_{N,k}$ and $v_{E,k}$ denote sampled GNSS velocities, and let $f_{x,k}$ and $f_{y,k}$ denote the logged body-axis accelerometer channels. At interior samples,
++The implemented feature instead compares horizontal magnitudes. Let $v_N(k)$ and $v_E(k)$ denote sampled GNSS velocities, and let $f_x(k)$ and $f_y(k)$ denote the logged body-axis accelerometer channels. At interior samples, with $q\in\{N,E\}$ and $\Delta t=0.02$ s,
+ \begin{equation}
+- d_{q,k}=\frac{v_{q,k+1}-v_{q,k-1}}{2\Delta t},\quad
+- q\in\{N,E\},\quad \Delta t=0.02\ \mathrm{s}.
++ d_q(k)=\frac{v_q(k+1)-v_q(k-1)}{2\Delta t}.
+  \label{eq:gradient}
+ \end{equation}
+ This is the central-difference behavior of the called NumPy gradient operation; the endpoints use one-sided differences~\cite{numpygradient}. Define a trailing mean with available-sample count $m_k=\min(m,k+1)$ as
+@@ -31,11 +30,11 @@
+  \mathcal{M}_m[x]_k=\frac{1}{m_k}\sum_{j=0}^{m_k-1}x_{k-j}.
+  \label{eq:rolling}
+ \end{equation}
+-The code then evaluates
++The code then evaluates the GNSS magnitude $G_k$ and IMU magnitude $I_k$:
+ \begin{align}
+- A_{G,k}&=\mathcal{M}_{10}\!\left[\sqrt{d_N^2+d_E^2}\right]_k,\label{eq:gnssmag}\\
+- A_{I,k}&=\sqrt{f_{x,k}^{2}+f_{y,k}^{2}},\label{eq:imumag}\\
+- r_k&=|A_{G,k}-A_{I,k}|,\qquad x_k=\mathcal{M}_{25}[r]_k.
++ G_k&=\mathcal{M}_{10}\!\left[\sqrt{d_N^2+d_E^2}\right]_k,\label{eq:gnssmag}\\
++ I_k&=\sqrt{f_x(k)^{2}+f_y(k)^{2}},\label{eq:imumag}\\
++ r_k&=|G_k-I_k|,\qquad x_k=\mathcal{M}_{25}[r]_k.
+  \label{eq:proxy}
+ \end{align}
+ Thus, the plotted ``raw residual'' is already based on smoothed GNSS acceleration magnitude. The shared feature $x_k$ adds a second trailing mean. The two windows cover 0.20 s and 0.50 s of sample counts, respectively.
+@@ -43,22 +42,22 @@
+ Equation~(\ref{eq:proxy}) is a magnitude-consistency proxy. It discards direction and does not rotate the IMU or remove gravity projection and bias. Even in a common frame, two distinct acceleration vectors can have equal magnitudes. During roll and pitch, the body-axis horizontal magnitude is not generally the navigation-frame horizontal acceleration. Maneuvers can therefore create nominal peaks, and a bias of $0.05$ m/s$^2$ in the injector does not imply a residual of exactly that magnitude. These limitations qualify the physical interpretation without replacing the implemented method.
+ 
+ \subsection{Nominal Calibration and Snapshot Decisions}
+-The source pools $x_k$ from the retained portions of all ten nominal flights. Their empirical mean $\mu_0$ and population standard deviation $\sigma_0$ define
++The source pools $x_k$ from the retained portions of all ten nominal flights. Their empirical mean $\mu$ and population standard deviation $\sigma$ define
+ \begin{equation}
+- z_k=(x_k-\mu_0)/\sigma_0.
++ z_k=(x_k-\mu)/\sigma.
+  \label{eq:standardized}
+ \end{equation}
+-The numerical values of $\mu_0$ and $\sigma_0$ are not stored in the aggregate results; they must be obtained by executing the pipeline on the original synchronized logs. The implementation assumes $\sigma_0>0$ and does not contain a zero-variance guard.
++The numerical values of $\mu$ and $\sigma$ are not stored in the aggregate results; they must be obtained by executing the pipeline on the original synchronized logs. The implementation assumes $\sigma>0$ and does not contain a zero-variance guard.
+ 
+ The baseline labeled Mahalanobis is exactly
+ \begin{equation}
+- d_k^{\mathrm{M}}=\ind\{x_k>\mu_0+3\sigma_0\}
++ M_k=\ind\{x_k>\mu+3\sigma\}
+                   =\ind\{z_k>3\}.
+  \label{eq:mah}
+ \end{equation}
+ It is not $|z_k|>3$ and does not estimate a multivariate covariance matrix. We use ``upper-$z$'' to make this distinction explicit in the analysis and figures.
+ 
+-Isolation Forest is fitted to the one-dimensional nominal feature with 100 trees, contamination $0.01$, and random state 42~\cite{projectcode}. The contamination setting determines an anomaly-score threshold from the training scores; it is not a guarantee of a 1\% flight-level false-alert probability~\cite{sklearnif}. Other parameters are left at package defaults. Its decision is $d_k^{\mathrm{IF}}=1$ when the model returns an outlier label. This rule can flag unusual low as well as high values, unlike the upper-tail baseline. The feature is nonnegative, smoothed, and affected by maneuver phase; standardizing it does not establish a Gaussian distribution or independent observations. Thus, the numerical choice of three standard deviations is an operating threshold, not a demonstrated false-alarm probability. Similarly, forest contamination and CUSUM threshold values do not constitute matched-risk calibration.
++Isolation Forest is fitted to the one-dimensional nominal feature with 100 trees, contamination $0.01$, and random state 42~\cite{projectcode}. The contamination setting determines an anomaly-score threshold from the training scores; it is not a guarantee of a 1\% flight-level false-alert probability~\cite{sklearnif}. Other parameters are left at package defaults. Its decision is $F_k=1$ when the model returns an outlier label. This rule can flag unusual low as well as high values, unlike the upper-tail baseline. The feature is nonnegative, smoothed, and affected by maneuver phase; standardizing it does not establish a Gaussian distribution or independent observations. Thus, the numerical choice of three standard deviations is an operating threshold, not a demonstrated false-alarm probability. Similarly, forest contamination and CUSUM threshold values do not constitute matched-risk calibration.
+ 
+ \subsection{Leaky Cumulative Evidence and Alarm Latching}
+ The implemented sequential state is
+@@ -68,15 +67,14 @@
+ \end{equation}
+ with $\lambda=0.85$, $\beta=0.5$, and raw alarm
+ \begin{equation}
+- d_k^{\mathrm{C}}=\ind\{S_k>h\},\qquad h=10.
++ C_k=\ind\{S_k>h\},\qquad h=10.
+  \label{eq:cusumal}
+ \end{equation}
+ The subtraction makes ordinary low evidence reduce the state, while $\lambda$ discounts old evidence and the maximum prevents negative accumulation. The algorithm does not reset $S_k$ merely because an alarm occurs. A low score can subsequently bring the unlatched state back to zero.
+ 
+-All three detector outputs are then latched:
++For each detector, let $d_k$ denote its raw decision ($M_k$, $F_k$, or $C_k$). Its output is then latched:
+ \begin{equation}
+- \widehat y_k^{(j)}=\max_{0\leq i\leq k}d_i^{(j)},
+- \qquad j\in\{\mathrm{M},\mathrm{IF},\mathrm{C}\}.
++ \widehat y_k=\max_{0\leq i\leq k}d_i.
+  \label{eq:latch}
+ \end{equation}
+ Algorithm~\ref{alg:evaluation} summarizes the implemented ordering of these operations. Once any detector fires, every remaining sample is labeled positive. Consequently, the comparison is not between systems with and without all memory. Every system has temporal preprocessing and an alarm latch; CUSUM alone adds a continuously updated evidence magnitude. This distinction is essential when interpreting both the traces and F1.
+@@ -88,15 +86,15 @@
+ \Require Synchronized flights; $\Delta t=0.02$ s
+ \State Retain $t\leq50$ s in every flight.
+ \State Compute $x_k$ using (\ref{eq:gradient})--(\ref{eq:proxy}).
+-\State Pool all nominal $x_k$; fit $\mu_0$, $\sigma_0$, and forest.
++\State Pool all nominal $x_k$; fit $\mu$, $\sigma$, and forest.
+ \For{each flight}
+   \State Set $S\gets0$; set all three latch states to 0.
+   \For{each retained sample $k$}
+-    \State Compute $z_k=(x_k-\mu_0)/\sigma_0$.
+-    \State Set $d_k^{\mathrm{M}}\gets\ind\{z_k>3\}$.
+-    \State Set $d_k^{\mathrm{IF}}$ from the fitted forest.
++    \State Compute $z_k=(x_k-\mu)/\sigma$.
++    \State Set $M_k\gets\ind\{z_k>3\}$.
++    \State Set $F_k$ from the fitted forest.
+     \State $S\gets\max(0,0.85S+z_k-0.5)$.
+-    \State Set $d_k^{\mathrm{C}}\gets\ind\{S>10\}$.
++    \State Set $C_k\gets\ind\{S>10\}$.
+     \State Update each latch by (\ref{eq:latch}).
+   \EndFor
+   \State Apply nominal or 20 s attack labels.
+@@ -107,9 +105,9 @@
+ \end{algorithm}
+ 
+ \subsection{Finite Sensitivity and Effective Memory}
+-For a constant score $z>\beta$, let $S^{(n)}$ denote the state after $n$ updates from zero. Equation~(\ref{eq:cusum}) yields
++For a constant score $z>\beta$, let $S(n)$ denote the state after $n$ updates from zero. Equation~(\ref{eq:cusum}) yields
+ \begin{equation}
+- S^{(n)}=\frac{(z-\beta)(1-\lambda^n)}{1-\lambda}.
++ S(n)=\frac{(z-\beta)(1-\lambda^n)}{1-\lambda}.
+  \label{eq:closedform}
+ \end{equation}
+ The state approaches $(z-\beta)/(1-\lambda)$ rather than growing without bound. With a strict alarm threshold, a finite crossing requires
+@@ -137,7 +135,7 @@
+ 
+ The exponential state-memory time constant is
+ \begin{equation}
+- T_{\lambda}=-\Delta t/\ln\lambda\simeq0.123\ \mathrm{s}.
++ T=-\Delta t/\ln\lambda\simeq0.123\ \mathrm{s}.
+  \label{eq:memory}
+ \end{equation}
+ Its half-life is approximately 0.085 s. These values describe decay of stored evidence, not complete pipeline latency. They also show that a reported delay near 19 s should not be described as 19 s of uninterrupted accumulation: the state can repeatedly decay while waiting for sufficiently strong recent evidence. Only the scalar update is constant in memory and arithmetic per sample. End-to-end computational latency and causal deployment have not been measured.
+--- original/sections/05_experimental_setup.tex
++++ revised/sections/05_experimental_setup.tex
+@@ -37,7 +37,7 @@
+ \end{equation}
+ By contrast, the original figures draw an injection marker at 25 s, and the injector executable waits 25 s from its first message in wall-clock time. Synchronization defines a new log-relative origin after resampling. The available summary and plots do not establish a common-clock mapping among these events~\cite{projectcode}.
+ 
+-We retain the archived label convention rather than retrospectively shift the reported metrics. The redrawn time-series figures display both the 20 s label boundary and the original 25 s marker. Neither is relabeled as a verified physical onset. A detector crossing near plotted $t=39$ s corresponds to about 19 s relative to the evaluation boundary, explaining the otherwise apparent discrepancy with the stealth benchmark. Subtracting five seconds from every delay would not be justified without event alignment.
++We retain the archived label convention rather than retrospectively shift the reported metrics. The time-series figures mark attack start at 25 s; the 20 s evaluation-label boundary is not drawn. The archived evaluation labels remain unchanged, and their clock alignment must still be established. A detector crossing near plotted $t=39$ s corresponds to about 19 s relative to the evaluation boundary, explaining the otherwise apparent discrepancy with the stealth benchmark. Subtracting five seconds from every delay would not be justified without event alignment.
+ 
+ \subsection{Metrics and Their Denominators}
+ F1 is computed per flight from the latched sample predictions:
+@@ -54,9 +54,9 @@
+ \end{equation}
+ Its category sum counts \emph{flights with at least one false alert}, not false-positive samples or independent alarm episodes. Each category has ten flights. A rate per flight-hour cannot be recovered by interpreting this sum as a sample count.
+ 
+-A delay is recorded only for attacked flights with at least one true-positive sample and $B_f=0$. On that eligible set,
++A delay is recorded only for attacked flights with at least one true-positive sample and $B_f=0$. Let $t_a$ be the first positive-prediction time in such a flight. Its recorded delay is
+ \begin{equation}
+- D_f=t_{f,\mathrm{first\ positive}}-20\ \mathrm{s}.
++ D_f=t_a-20\ \mathrm{s}.
+  \label{eq:delay}
+ \end{equation}
+ Other delays are missing, including detected flights that had an earlier false alert. The reported category mean excludes missing values. We display the number of eligible flights, $n_D$, beside each mean so that these conditional quantities are not mistaken for averages over ten equally valid detections.
+--- original/sections/06_results.tex
++++ revised/sections/06_results.tex
+@@ -1,6 +1,6 @@
+ \section{Results}\label{sec:results}
+ \subsection{Aggregate Comparison}
+-Table~\ref{tab:results} reproduces the reported means in the order Nominal, Step, Ramp, and Stealth, while adding the eligible-delay denominator. Figure~\ref{fig:performance} places F1 beside the flight-level false-alert counts. The two views must be read together: Isolation Forest's high F1 does not coexist with a clean nominal alarm history.
++Table~\ref{tab:results} reproduces the reported means in the order Nominal, Step, Ramp, and Stealth, while adding the eligible-delay denominator. F1 and the flight-level false-alert counts must be read together: Isolation Forest's high F1 does not coexist with a clean nominal alarm history.
+ 
+ 
+ 
+@@ -38,18 +38,10 @@
+ 
+ \begin{figure*}[!t]
+ \centering
+-\includegraphics[width=\textwidth]{figures/f1_comparison.pdf}
+-\includegraphics[width=\textwidth]{figures/false_alert_flights.pdf}
+-\caption{Complementary views of the archived results. Top: mean sample-level F1 after latching; the nominal zeros are software conventions. Bottom: number of flights with any positive prediction during a nominal-labeled interval. Both plots use the same ten-flight denominator per condition.}
+-\label{fig:performance}
+-\end{figure*}
+-
+-\begin{figure*}[!t]
+-\centering
+ \includegraphics[width=\textwidth]{figures/stealth_residual.pdf}
+ \includegraphics[width=\textwidth]{figures/stealth_z.pdf}
+ \includegraphics[width=\textwidth]{figures/stealth_cusum.pdf}
+-\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. The 20 s evaluation boundary and original 25 s marker are both displayed; neither establishes clock-aligned physical onset.}
++\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. The dotted vertical line marks attack start at 25 s; the evaluation-label boundary is not drawn.}
+ \label{fig:stealth}
+ \end{figure*}
+ 
+@@ -88,9 +80,9 @@
+ 
+ 
+ 
+-The quantity plotted in Figure~\ref{fig:error} is
++Let $\widehat p_k$ and $p_k$ denote the EKF and ground-truth east positions. The quantity plotted in Figure~\ref{fig:error} is
+ \begin{equation}
+- e_{E,k}=|\widehat p_{E,k}^{\mathrm{EKF}}-p_{E,k}^{\mathrm{truth}}|.
++ e_k=|\widehat p_k-p_k|.
+  \label{eq:error}
+ \end{equation}
+ It measures east-axis navigation estimation error. The representative ramp and stealth traces increase, while the step trace includes abrupt drops. Such drops cannot be described as instantaneous physical corrections of the UAV; their cause requires inspection of estimator states and reset information. Although corrupted estimates can drive unwanted motion, actual trajectory displacement relative to the commanded route is a different quantity and is not established by this plot.
+--- original/figure_sources/architecture.tex
++++ revised/figure_sources/architecture.tex
+@@ -32,5 +32,5 @@
+ \draw[flow] (mah.east) -- (12.6,3.05) |- ($(alarm.west)+(0,.28)$);
+ \draw[flow] (iso.east) -- (alarm.west);
+ \draw[flow] (cus.east) -- (12.6,.75) |- ($(alarm.west)+(0,-.28)$);
+-\node[align=left,text width=7.15cm,anchor=west] at (.25,.45) {Separate evaluation only:\\$e_E=|\hat y-y_{\mathrm{true}}|$ (EKF vs. truth)};
++\node[align=left,text width=7.15cm,anchor=west] at (.25,.45) {Separate evaluation only:\\$e=|\hat p-p|$ (EKF vs. truth)};
+ \end{tikzpicture}
+--- original/scripts/build_figures.py
++++ revised/scripts/build_figures.py
+@@ -24,7 +24,7 @@
+ DATA = ROOT / 'data'
+ for directory in (FIG, DATA):
+     directory.mkdir(parents=True, exist_ok=True)
+-# Font sizes are specified at the physical output size. Default colors are kept.
++# Font sizes are specified at physical output size; condition colors are fixed below.
+ plt.rcParams.update({'font.family':'serif', 'font.size':10, 'axes.labelsize':10,
+                      'xtick.labelsize':10, 'ytick.labelsize':10,
+                      'legend.fontsize':10, 'pdf.fonttype':42, 'ps.fonttype':42,
+@@ -33,7 +33,10 @@
+ NAMES = ['Nominal','Step','Ramp','Stealth']
+ DETECTORS = ['IsoForest','Leaky_CUSUM','Mahalanobis']
+ DNAMES = ['Isolation Forest','Leaky CUSUM','Upper-z (Mahalanobis)']
+-LINES = ['-', '--', '-.', ':']
++LINES = ['-', '--', '-.', ':']  # Analytical z-levels only; flight conditions are solid.
++CONDITION_COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']
++MARKER_COLOR = '#666666'
++THRESHOLD_COLOR = '#333333'
+ 
+ 
+ def archived_metrics() -> pd.DataFrame:
+@@ -142,9 +145,9 @@
+ 
+ 
+ def markers(ax):
+-    # Two recorded conventions, not an asserted common-clock attack onset.
+-    ax.axvline(20,linestyle='--',linewidth=.9,label='Label boundary: 20 s')
+-    ax.axvline(25,linestyle=':',linewidth=.9,label='Original marker: 25 s')
++    # Author-specified attack-start marker; evaluation labels are not modified.
++    ax.axvline(25, color=MARKER_COLOR, linestyle=':', linewidth=1.1,
++               label='Attack start: 25 s')
+ 
+ 
+ def make_figures():
+@@ -161,7 +164,7 @@
+         fig,ax=canvas(height=2.48)
+         ax.set_position([.18,.24,.78,.54])
+         for j,y in enumerate(values):
+-            ax.plot(tau,y,linestyle=LINES[j],label=NAMES[j])
++            ax.plot(tau,y,color=CONDITION_COLORS[j],linestyle='-',label=NAMES[j])
+         ax.set_xlim(-2,25)
+         ax.set_xlabel(r'Time after injection, $\tau$ (s)')
+         ax.set_ylabel(ylabel)
+@@ -179,28 +182,31 @@
+         ax.plot(n*.02,s,linestyle=LINES[j],label=fr'$z={z:g}$')
+     ax.axhline(10,linestyle='--',linewidth=.9)
+     ax.text(1.18,10.45,r'$h=10$',ha='right',fontsize=10)
+-    ax.set(xlim=(0,1.2),ylim=(0,18),xlabel='Elapsed samples × 0.02 s',ylabel=r'Analytical score $S^{(n)}$')
++    ax.set(xlim=(0,1.2),ylim=(0,18),xlabel='Elapsed samples × 0.02 s',ylabel=r'Analytical score $S(n)$')
+     ax.legend(loc='lower right',frameon=False,ncol=2)
+     save(fig,'analytic_cusum')
+     # Re-render the original vector traces. No interpolation of missing peaks.
+-    for kind,ylabel,limits in [('error','East estimation error\n$|\\hat y-y_{true}|$ (m)',(0,85)),
++    for kind,ylabel,limits in [('error','East estimation error\n$e_k$ (m)',(0,85)),
+                                ('cusum',r'Unlatched CUSUM score $S_k$',(-1,30))]:
+         fig,ax=canvas(width=7,height=2.68)
+         ax.set_position([.12,.21,.855,.59])
+         for j,xy in enumerate(tr[kind]):
+-            ax.plot(xy[:,0],xy[:,1],linestyle=LINES[j],label=NAMES[j])
++            ax.plot(xy[:,0],xy[:,1],color=CONDITION_COLORS[j],linestyle='-',label=NAMES[j])
+         markers(ax)
+         if kind=='cusum':
+-            ax.axhline(10,linestyle='--',linewidth=.9)
++            ax.axhline(10,color=THRESHOLD_COLOR,linestyle='--',linewidth=.9)
+             ax.text(49.2,10.8,r'$h=10$',ha='right',fontsize=10)
+         ax.set(xlim=(0,50),ylim=limits,xlabel='Time in archived plot (s)',ylabel=ylabel)
+         handles, labels = ax.get_legend_handles_labels()
+         # Matplotlib fills columns first: reorder handles so the first row
+         # reads Nominal, Step, Ramp, Stealth from left to right.
+-        order = [0,4,1,5,2,3]
+-        ax.legend([handles[i] for i in order],[labels[i] for i in order],
++        legend = ax.legend(handles[:4], labels[:4],
++                  loc='lower left',bbox_to_anchor=(0,1.19),borderaxespad=0.,
++                  frameon=False,ncol=4,columnspacing=1.0,handlelength=2.2)
++        ax.add_artist(legend)
++        ax.legend(handles[4:], labels[4:],
+                   loc='lower left',bbox_to_anchor=(0,1.02),borderaxespad=0.,
+-                  frameon=False,ncol=4,columnspacing=1.0,handlelength=2.2)
++                  frameon=False,ncol=1,handlelength=2.2)
+         save(fig, 'navigation_error' if kind=='error' else 'cusum_profiles')
+     # Three independently created charts are assembled in LaTeX, not Python subplots.
+     for kind,ylabel,ylim in [('stealth_residual','Mismatch\n(m/s$^2$)',(-.015,.5)),
+@@ -210,19 +216,22 @@
+         ax.set_position([.12,.28,.855,.48])
+         labels=['Residual before 25-sample mean','Shared 25-sample mean'] if kind=='stealth_residual' else [r'$z_k$' if kind=='stealth_z' else r'$S_k$']
+         for j,xy in enumerate(tr[kind]):
+-            ax.plot(xy[:,0],xy[:,1],label=labels[j],alpha=.6 if kind=='stealth_residual' and j==0 else 1.,linewidth=.9 if j==0 and kind=='stealth_residual' else 1.4)
++            color = '#7f7f7f' if kind=='stealth_residual' and j==0 else CONDITION_COLORS[3]
++            ax.plot(xy[:,0],xy[:,1],color=color,linestyle='-',label=labels[j],
++                    alpha=.6 if kind=='stealth_residual' and j==0 else 1.,
++                    linewidth=.9 if j==0 and kind=='stealth_residual' else 1.4)
+         if kind=='stealth_z':
+-            ax.axhline(3,linestyle='--',linewidth=.9,label='Upper-z threshold: 3')
+-            ax.axhline(2,linestyle='-.',linewidth=.8,label='Constant-input CUSUM boundary: 2')
++            ax.axhline(3,color=THRESHOLD_COLOR,linestyle='--',linewidth=.9,label='Upper-z threshold: 3')
++            ax.axhline(2,color=MARKER_COLOR,linestyle='-.',linewidth=.8,label='Constant-input CUSUM boundary: 2')
+         if kind=='stealth_cusum':
+-            ax.axhline(10,linestyle='--',linewidth=.9,label='CUSUM threshold: 10')
++            ax.axhline(10,color=THRESHOLD_COLOR,linestyle='--',linewidth=.9,label='CUSUM threshold: 10')
+         markers(ax)
+         ax.set(xlim=(0,50),ylim=ylim,xlabel='Time in archived plot (s)',ylabel=ylabel)
+         handles, labels = ax.get_legend_handles_labels()
+         # The shared time markers are identified in the first panel and caption.
+         # Keep all legends outside the data axes, within the fixed-size canvas.
+         if kind != 'stealth_residual':
+-            handles, labels = handles[:-2], labels[:-2]
++            handles, labels = handles[:-1], labels[:-1]
+         ax.legend(handles, labels,loc='lower left',bbox_to_anchor=(0,1.02),
+                   borderaxespad=0.,frameon=False,ncol=2 if kind=='stealth_residual' else 3,
+                   fontsize=10,handlelength=2,columnspacing=1.2)
+@@ -268,7 +277,8 @@
+       'time_series':'Line vertices extracted from supplied vector PDFs, not raw telemetry. Axis-mapped coordinates are approximate plotting geometry; use archived CSV for metrics.',
+       'analytic_figures':['attack_position','attack_velocity','analytic_cusum'],
+       'order':NAMES,
+-      'time_markers':{'20 s':'archived evaluation label boundary','25 s':'fixed original graphic marker; mapping to injector wall-clock onset not established'},
++      'time_markers':{'25 s':'Attack start, as specified by the author; only plotted vertical event marker'},
++      'evaluation_labels':'Archived 20 s evaluation boundary is unchanged and not plotted.',
+       'source_plot_clipping':'CUSUM comparison retains original upper limit 30; clipped step peak is not reconstructed.'}
+     (DATA/'PROVENANCE.json').write_text(json.dumps(provenance,indent=2))
+     print(agg)

@@ -1,0 +1,16 @@
+Corpus,Margin_Mult,Mean_Threshold,Nom_FA_Rate,Category,Detected_Rate,Pre_Attack_FAR,Mean_Latency_sec
+corpus1,1.02,25.085,0.1,step_attack,1.0,0.0,0.0064
+corpus1,1.02,25.085,0.1,ramp_attack,1.0,0.0,0.8519
+corpus1,1.02,25.085,0.1,stealth_attack,1.0,0.0,2.4867
+corpus1,1.1,27.053,0.1,step_attack,1.0,0.0,0.0064
+corpus1,1.1,27.053,0.1,ramp_attack,1.0,0.0,0.8647
+corpus1,1.1,27.053,0.1,stealth_attack,1.0,0.0,2.5279
+corpus1,1.2,29.512,0.1,step_attack,1.0,0.0,0.0064
+corpus1,1.2,29.512,0.1,ramp_attack,1.0,0.0,0.8751
+corpus1,1.2,29.512,0.1,stealth_attack,1.0,0.0,2.5859
+corpus1,1.35,33.201,0.1,step_attack,1.0,0.0,0.0064
+corpus1,1.35,33.201,0.1,ramp_attack,1.0,0.0,0.8891
+corpus1,1.35,33.201,0.1,stealth_attack,1.0,0.0,2.6463
+corpus1,1.5,36.89,0.0,step_attack,1.0,0.0,0.0064
+corpus1,1.5,36.89,0.0,ramp_attack,1.0,0.0,0.9059
+corpus1,1.5,36.89,0.0,stealth_attack,1.0,0.0,2.7167

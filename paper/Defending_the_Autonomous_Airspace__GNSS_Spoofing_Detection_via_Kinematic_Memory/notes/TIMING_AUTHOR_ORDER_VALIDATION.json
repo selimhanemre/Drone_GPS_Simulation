@@ -1,0 +1,46 @@
+{
+  "page_count": 12,
+  "author_order": [
+    "Selimhan Dagtas",
+    "Muzakkiruddin Ahmed Mohammed",
+    "Abdelrahman Elfikky"
+  ],
+  "attack_onset_s_after_takeoff": 25,
+  "repeated_step_times_s": [
+    25,
+    33,
+    41,
+    49
+  ],
+  "old_attack_start_20_or_27_in_active_pdf": false,
+  "class_file_unchanged": true,
+  "biography_text_and_photo_associations_unchanged": true,
+  "all_csv_files_byte_identical": true,
+  "csv_integrity": {
+    "vector_trace_cusum_1.csv": true,
+    "vector_trace_error_1.csv": true,
+    "vector_trace_cusum_4.csv": true,
+    "vector_trace_error_4.csv": true,
+    "vector_trace_error_3.csv": true,
+    "summary_with_denominators.csv": true,
+    "vector_trace_stealth_cusum_1.csv": true,
+    "vector_trace_stealth_z_1.csv": true,
+    "vector_trace_error_2.csv": true,
+    "vector_trace_stealth_residual_1.csv": true,
+    "archived_benchmark_transcription.csv": true,
+    "vector_trace_stealth_residual_2.csv": true,
+    "vector_trace_cusum_2.csv": true,
+    "vector_trace_cusum_3.csv": true
+  },
+  "numeric_results_table_unchanged": true,
+  "figures": {
+    "measured_curve_coordinates": "unchanged",
+    "analytical_profile_time_axis": "takeoff referenced",
+    "attack_marker_s": 25
+  },
+  "no_new_simulations_or_metric_recalculation": true,
+  "undefined_references": false,
+  "overfull_text_boxes": false,
+  "visual_review": "Rendered all 12 pages. Inspected title/author block, attack profiles, timing equations, result figures, biographies, and reference layout.",
+  "pdf_sha256": "e30b80a0d24398dbbffe17ba56f13bb5e49b6e351a863569b4096165d4da0381"
+}

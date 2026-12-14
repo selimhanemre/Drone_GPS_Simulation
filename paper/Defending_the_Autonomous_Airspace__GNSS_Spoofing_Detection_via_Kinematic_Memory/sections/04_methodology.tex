@@ -1,0 +1,103 @@
+\section{Methodology}\label{sec:method}
+\subsection{Causal Processing Architecture}
+Figure~\ref{fig:architecture} separates closed-loop PX4--Gazebo simulation from strictly causal detection. During extraction, we read GNSS velocities (\code{vehicle\_gnss}), body-axis IMU specific force and angular rates (\code{sensor\_combined}), takeoff attitude (\code{vehicle\_attitude}), PX4 EKF2 GNSS aid-source diagnostics (\code{estimator\_aid\_src\_gnss\_vel} and \code{gnss\_pos}), and \code{vehicle\_land\_detected} takeoff flags from raw ULog files~\cite{projectcode}.
+
+\begin{figure*}[t]
+\centering
+\input{figure_sources/architecture}
+\caption{System architecture. The upper loop simulates closed-loop flight with optional MITM spoofing and GNSS noise. The lower path performs strictly causal 50~Hz replay, comparing 2D and 3D residuals across matched-FAR detectors.}
+\label{fig:architecture}
+\end{figure*}
+
+To ensure valid real-time semantics, synchronization uses zero future lookahead. High-rate IMU, attitude, and EKF streams are averaged over strictly causal trailing 20~ms bins ($\Delta t=0.02$~s) aligned to mission takeoff ($t=0$). Low-rate GNSS and EKF innovation packets are held causally via backward zero-order hold, and a binary arrival flag \code{gnss\_updated} marks ticks where fresh GNSS measurements arrive.
+
+\subsection{2D Magnitude Proxy vs.\ 3D Gyro-Strapdown Residual}
+A simpler 2D baseline computes a causal horizontal magnitude proxy from GNSS velocity backward differences ($k_d=10$, covering $0.20$~s to suppress single-tick differentiator jitter):
+\begin{equation}
+ d_q(k)=\frac{v_q(k)-v_q(k-k_d)}{k_d\Delta t},\qquad q\in\{N,E\},
+ \label{eq:gradient}
+\end{equation}
+followed by trailing means $\mathcal{M}_m$ over $m_1=10$ ($0.20$~s) and $m_2=25$ ($0.50$~s) samples to dampen benign vibration transients:
+\begin{align}
+ G_k &= \mathcal{M}_{10}\!\left[\sqrt{d_N^2+d_E^2}\right]_k,\qquad
+ I_k = \sqrt{f_x(k)^2+f_y(k)^2}, \nonumber\\
+ x^{\mathrm{2D}}_k &= \mathcal{M}_{25}\big[|G-I|\big]_k.
+ \label{eq:proxy}
+\end{align}
+Because $x^{\mathrm{2D}}_k$ omits body roll/pitch rotation and gravity projection, aggressive maneuvers create multi-m/s$^2$ spikes that mask $0.05~\text{m/s}^2$ spoofing.
+
+A natural fix is to rotate body specific force into navigation coordinates:
+\begin{equation}
+ \mathbf{a}_I=R(\mathbf{q})\mathbf{f}+\mathbf{g},
+ \label{eq:ideal}
+\end{equation}
+where $\mathbf{g}=[0,0,9.80665]^\top~\text{m/s}^2$. However, inspecting PX4's logged \code{vehicle\_attitude} reveals an important coupling failure: under sustained ramp spoofing, EKF2 tilts its estimated roll/pitch to absorb the spoofed GNSS acceleration, shrinking EKF-rotated residuals by more than half. Furthermore, PX4's initial magnetometer heading at takeoff can exhibit several degrees of yaw offset, which projects horizontal turning acceleration across axes.
+
+We avoid both pitfalls using a \textbf{GNSS-independent, gyro-propagated, yaw-invariant 3D strapdown residual}. Attitude is represented by a scalar-first Hamilton unit quaternion $\mathbf{q}=[w,x,y,z]^\top$ mapping body frame to NED navigation coordinates. Starting from takeoff attitude $\mathbf{q}_0$ (logged here at liftoff, or initialized onboard via stationary accelerometer gravity leveling prior to takeoff to remove pre-flight EKF dependence), we propagate $\mathbf{q}_k$ purely with raw IMU angular rates $\boldsymbol{\omega}_k$ at 50~Hz:
+\begin{equation}
+ \mathbf{q}_{k+1}=\mathbf{q}_k\otimes\left[\cos\frac{\|\boldsymbol{\omega}_k\|\Delta t}{2},\;\frac{\boldsymbol{\omega}_k}{\|\boldsymbol{\omega}_k\|}\sin\frac{\|\boldsymbol{\omega}_k\|\Delta t}{2}\right],
+ \label{eq:quatprop}
+\end{equation}
+holding $\mathbf{q}_{k+1}=\mathbf{q}_k$ when $\|\boldsymbol{\omega}_k\|\Delta t\leq 10^{-12}$ and renormalizing after each step. We then integrate horizontal inertial velocity $\mathbf{v}_{I,NE}(k)=\sum_{j=0}^k \mathbf{a}_{I,NE}(j)\Delta t$. At each fresh GNSS arrival timestamp $t_u(i)$, let $j_i$ be the latest prior arrival satisfying $t_u(i)-t_u(j_i)\geq T_H$ ($2.0$~s in Corpus~I; $4.0$~s in Corpus~II, since velocity-difference noise scales as $\sqrt{2}\sigma_v/T_H$, dropping from $\sim 0.057~\text{m/s}^2$ at $T_H=2$~s to $\sim 0.028~\text{m/s}^2$ at $T_H=4$~s under $\sigma_v=0.08~\text{m/s}$). Whenever $\Delta t_u(i)=t_u(i)-t_u(j_i)\geq 0.5\,T_H$, with $\Delta\mathbf{v}_G(i)=\mathbf{v}_{G,NE}(i)-\mathbf{v}_{G,NE}(j_i)$ and $\Delta\mathbf{v}_I(i)=\mathbf{v}_{I,NE}(i)-\mathbf{v}_{I,NE}(j_i)$, the causal 3D residual is
+\begin{equation}
+ x^{\mathrm{3D}}_i=\frac{1}{\Delta t_u(i)}\Big|\|\Delta\mathbf{v}_G(i)\|_2-\|\Delta\mathbf{v}_I(i)\|_2\Big|,
+ \label{eq:strapdown}
+\end{equation}
+and $x^{\mathrm{3D}}_i=0$ during the initial $0.5\,T_H$ fill boundary. Evaluating (\ref{eq:strapdown}) solely at GNSS updates eliminates zero-order-hold lag during turns, integrating $\mathbf{a}_I$ avoids noisy velocity differentiation, and comparing horizontal increment magnitudes cancels constant takeoff magnetometer yaw offsets without requiring a dedicated yaw-alignment calibration.
+
+\subsection{Baselines and Kinematic-Memory Accumulators}
+Each feature stream (including the EKF2 velocity innovation statistic) is standardized using out-of-sample nominal training mean $\mu$ and standard deviation $\sigma$: $z=(x-\mu)/\sigma$, where sample index $m$ runs at GNSS arrival ticks $t_u(i)$ for 3D strapdown streams and at 50~Hz for 2D/EKF2 baselines. We benchmark against five baseline families calibrated strictly on training nominal folds:
+\begin{itemize}\setlength{\itemsep}{3pt}
+ \item \emph{PX4 Native EKF2 Gate}: Operational velocity test ratio ($\mathrm{TR}>1.0$) and a matched-FAR tuned test ratio threshold.
+ \item \emph{EKF2 $\chi^2$ Leaky CUSUM}: Normalized EKF2 velocity innovation $\chi^2_k=\nu_N^2/\sigma_N^2+\nu_E^2/\sigma_E^2$, z-scored against nominal training $(\mu_{\chi^2},\sigma_{\chi^2})$ and accumulated with the same $(\lambda,\beta)$ as the 3D leaky CUSUM~\cite{liu2019innovation,wan2020safety}.
+ \item \emph{Snapshot Thresholds}: One-sided upper-$z$ ($z_m>h$) and 1D Isolation Forest (100 trees, contamination $0.01$ matching the $1\%$ sample-FPR target, seed 42)~\cite{liu2008isolation,mohammed2024isolation}.
+ \item \emph{EWMA and Non-Leaky CUSUM}: Exponentially weighted moving average $E_m=\alpha z_m+(1-\alpha)E_{m-1}$ ($\alpha=0.05$ in Corpus~I; $\alpha=0.15$ in Corpus~II)~\cite{roberts1959geometric,zhong2024ewma} and standard Page CUSUM ($\lambda=1.0$)~\cite{page1954inspection}.
+\end{itemize}
+
+Our leaky CUSUM statistic updates recursively with $O(1)$ time and memory per arrival $m$:
+\begin{align}
+ S_m &= \max\{0,\lambda S_{m-1}+z_m-\beta\},\quad S_{-1}=0, \nonumber\\
+ C_m &= \ind\{S_m>h\}.
+ \label{eq:cusum}
+\end{align}
+Every baseline shares the same $\beta=1.5$ deadzone and identical physical forgetting time constant $T=-\Delta t_u/\ln\lambda$ per corpus: the 3D strapdown detector uses $\lambda=0.98$ at 30~Hz ($T=1.65$~s) in Corpus~I and $\lambda=0.85$ at 10~Hz ($T=0.62$~s) in Corpus~II so rapid figure-8 turn transients decay quickly, while the 50~Hz 2D proxy and EKF2 $\chi^2$ baselines rate-match $T$ via $\lambda_{50}=\lambda^{\Delta t/\Delta t_u}$ ($\lambda_{50}=0.988$ in Corpus~I; $\lambda_{50}=0.968$ in Corpus~II). (When 3D scores are plotted on the 50~Hz replay timeline via backward zero-order hold, we denote those held values $z_k$ and $S_k$.) All evaluations report \textbf{unlatched} per-sample decisions $C_m$ (avoiding alarm-latching F1 inflation discussed in Section~\ref{sec:discussion}). Algorithm~\ref{alg:evaluation} summarizes the cross-validated evaluation.
+
+\begin{algorithm}[t]
+\caption{Causal out-of-sample matched-FAR evaluation}\label{alg:evaluation}
+\begin{algorithmic}[1]
+\Require Causally synced flights; warmup $t_w$; $K$ nominal CV folds
+\State Compute $x^{\mathrm{2D}}_k$ via (\ref{eq:gradient})--(\ref{eq:proxy}), $x^{\mathrm{3D}}_i$ via (\ref{eq:quatprop})--(\ref{eq:strapdown}), and EKF2 signals.
+\For{each nominal CV fold $f=1,\dots,K$}
+  \State Fit $\mu,\sigma$, Isolation Forest, and matched-FAR thresholds $h$ strictly on training nominal flights ($t\geq t_w$).
+  \For{each held-out nominal and attacked flight}
+    \State Run causal detector statistic and record unlatched decisions $\ind\{S_m>h\}$ for $t\geq t_w$.
+    \State Record pre-onset false alarms, first-alarm latency, unlatched F1, ROC-AUC, and PR-AUC.
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Finite Sensitivity and Effective Memory}
+For a constant standardized input $z>\beta$ starting from zero, (\ref{eq:cusum}) yields
+\begin{equation}
+ S(n)=\frac{(z-\beta)(1-\lambda^n)}{1-\lambda}.
+ \label{eq:closedform}
+\end{equation}
+Unlike standard CUSUM ($\lambda=1$), $S(n)$ remains bounded above by $(z-\beta)/(1-\lambda)$. For a deterministic constant input, crossing threshold $h$ requires
+\begin{equation}
+ z>\beta+(1-\lambda)h,
+ \label{eq:boundary}
+\end{equation}
+with first-crossing step count
+\begin{equation}
+ n_* = \left\lfloor \frac{\ln\!\left(1-\frac{(1-\lambda)h}{z-\beta}\right)}{\ln\lambda}\right\rfloor+1.
+ \label{eq:crossing}
+\end{equation}
+For $\lambda<1$, older turn spikes decay with time constant $T=-\Delta t_u/\ln\lambda$ in units of the arrival period $\Delta t_u$. Across GNSS rates, matching $T$ requires scaling $\lambda=\exp(-\Delta t_u/T)$ (for example, $\lambda=0.98$ at 30~Hz yields $T\approx 1.65$~s, whereas $\lambda=0.85$ at 10~Hz yields $T\approx 0.62$~s). Figure~\ref{fig:analytic} illustrates this bounded steady response over update steps $n$ ($t=n\Delta t_u$) for $\lambda=0.85, \beta=0.5, h=10$, where sustained $z>2$ crosses threshold without tripping an upper-$z$ gate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/analytic_cusum.pdf}
+\caption{Constant-input response of leaky CUSUM (\ref{eq:closedform}) for $\lambda=0.85, \beta=0.5, h=10$. Sustained scores between $\beta+(1-\lambda)h=2$ and $z=3$ cross $h$ without tripping an upper-$z$ threshold.}
+\label{fig:analytic}
+\end{figure}

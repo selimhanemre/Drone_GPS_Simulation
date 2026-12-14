@@ -1,0 +1,21 @@
+{
+  "metrics": "Numeric transcription of results/metrics/detector_benchmark.csv from the user-referenced repository. No simulation or detector rerun.",
+  "time_series": "Line vertices extracted from supplied vector PDFs, not raw telemetry. Axis-mapped coordinates are approximate plotting geometry; use archived CSV for metrics.",
+  "analytic_figures": [
+    "attack_position",
+    "attack_velocity",
+    "analytic_cusum"
+  ],
+  "order": [
+    "Nominal",
+    "Step",
+    "Ramp",
+    "Stealth"
+  ],
+  "time_markers": {
+    "25 s": "Attack start measured from mission takeoff, confirmed by the authors; only plotted vertical event marker"
+  },
+  "evaluation_labels": "Original benchmark labels and numeric metrics are preserved, not recomputed against the clarified takeoff-referenced 25 s onset.",
+  "mission_time_reference": "Mission takeoff is t=0; attack onset is t=25 s, based on the authors confirmation.",
+  "source_plot_clipping": "CUSUM comparison retains original upper limit 30; clipped step peak is not reconstructed."
+}

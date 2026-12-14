@@ -1,0 +1,6 @@
+{
+  "mode": "periodic_step_attack",
+  "arm_sim_us": 12400000,
+  "commanded_attack_sim_epoch_us": 42400000,
+  "first_spoofed_sim_us": 42468000
+}

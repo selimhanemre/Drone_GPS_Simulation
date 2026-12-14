@@ -1,0 +1,38 @@
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Two-Corpus SITL Evaluation}
+We evaluate all detectors across two PX4--Gazebo Harmonic SITL corpora running an \code{x500} quadcopter with MAVLink offboard control and Gazebo transport interception~\cite{projectcode}. In both corpora, the Gazebo \code{x500\_base} model simulates a 250~Hz IIM42653-modeled IMU with zero-mean white Gaussian noise ($\sigma_g=0.05^\circ/\text{s}=8.73\times 10^{-4}~\text{rad/s}$ gyroscope noise; $\sigma_{a,xy}=0.65~\text{mg}=6.37\times 10^{-3}~\text{m/s}^2$ and $\sigma_{a,z}=0.70~\text{mg}=6.86\times 10^{-3}~\text{m/s}^2$ accelerometer noise) and zero static bias drift; realistic MEMS bias sensitivity is evaluated separately via post-hoc injection in Section~\ref{sec:results}. Table~\ref{tab:config} summarizes both setups.
+
+\textbf{Corpus~I (40-Flight Baseline).} Corpus~I contains 40 \code{.ulg} recordings (10 each for Nominal, Step, Ramp, and Stealth). The mission commands takeoff to 5~m and a $10\times 10$~m rectangular box with 0.5~m waypoint tolerance, 10~s timeout, and 1~s dwell under 30~Hz ideal SITL GNSS (\code{vehicle\_gnss}). True takeoff-aligned attack onsets occur 18--20~s after liftoff and are evaluated with 5-fold cross-validation across the 10 nominal flights (8 training, 2 held-out validation per fold), skipping the initial $t_w=3.0$~s takeoff buffer ($t_w > T_H$). Nominal standardization parameters match $(\mu_3,\sigma_3)=(0.0123, 0.0095)~\text{m/s}^2$.
+
+\textbf{Corpus~II (47 Synchronized Agile + Noisy Operational Flights).} To test operational dynamics and realistic sensor degradation with ample sample power, a single automated orchestrator launches PX4 headless, connects the MITM injector, monitors PX4's 50~Hz MAVLink \code{EXTENDED\_SYS\_STATE} liftoff transition (matching \code{vehicle\_land\_detected.landed==0}), and arms spoofing using Gazebo's simulation packet timestamps (\code{NavSat.header.stamp}) for a $30.0$~s takeoff-relative delay (yielding first spoofed $10$~Hz packet at $t_0=30.04$--$30.14$~s, mean $30.11$~s, logged directly from the injector). The mission flies two full 24~s 3D figure-8 loops (48~s cruise within a $\sim 66$~s takeoff-to-landing flight, $16\times 12$~m horizontal span) reaching 7.1~m/s horizontal speed, banked turns, dynamic yaw tracking, and altitude changes between 4.5 and 8.6~m. The injector downsamples GNSS to 10~Hz and adds temporally correlated Gauss--Markov position noise ($\tau_c=5$~s, $\sigma_p=0.5$~m, plus 0.05~m white jitter) and velocity noise ($\sigma_v=0.08$~m/s)---representative of consumer multi-constellation UAV GNSS receivers with multipath drift---identically across all flights. Corpus~II comprises 15 Nominal, 8 Step, 8 Periodic Step (8~s counter-stepping), 8 Ramp, and 8 Stealth flights (47 total), evaluated with the same 5-fold nominal cross-validation (12 training, 3 held-out validation per fold; $t_w=5.0~\text{s}>T_H$), where $(\mu_3,\sigma_3)=(0.0243, 0.0185)~\text{m/s}^2$.
+
+\begin{table}[t]
+\centering
+\caption{Configuration of Corpus~I (baseline) and Corpus~II (operational stress test).}
+\label{tab:config}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Item & Specification\\
+\midrule
+Corpus~I flights & 40 total (10 per condition); $10\times10$~m box\\
+Corpus~II flights & 47 total (15 Nominal, 8 per 4 attack modes); 3D figure-8 ($\leq 7.1$~m/s)\\
+Simulated IMU & 250~Hz SDF model: $\sigma_g=0.05^\circ/\text{s}$, $\sigma_{a,xy}=0.65~\text{mg}$ (zero static bias)\\
+GNSS stream & Corpus~I: 30~Hz SITL; Corpus~II: 10~Hz, $\sigma_p=0.5$~m, $\sigma_v=0.08$~m/s\\
+Resampling & Strictly causal 50~Hz ($\Delta t=0.02$~s) + \code{gnss\_updated} ZOH\\
+3D horizon $T_H$ & 2.0~s (Corpus~I); 4.0~s (Corpus~II)\\
+Leaky CUSUM & Corpus~I: $\lambda=0.98,\beta=1.5$; Corpus~II: $\lambda=0.85,\beta=1.5$\\
+EWMA gain $\alpha$ & Corpus~I: $\alpha=0.05$; Corpus~II: $\alpha=0.15$ ($\Delta t_u/\alpha\approx 0.67$~s)\\
+Nominal CV & 5-fold (both corpora: 8/2 split in I; 12/3 split in II)\\
+Calibration & \code{0pct\_Train\_FAR} ($1.02\times\max$ train) and \code{1pct\_Sample\_FAR} (99th pct.)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Metrics and Matched-FAR Protocol}
+All metrics are computed strictly from \textbf{unlatched} detector decisions $C_m=\ind\{S_m>h\}$ for $t\geq t_w$. Let $t_0$ denote the flight's takeoff-aligned attack onset ($y_m=\ind\{t_m\geq t_0\}$ for attacked flights, $y_m=0$ for nominal flights).
+\begin{itemize}\setlength{\itemsep}{3pt}
+ \item \emph{False-Alarm Flight Rate (FAR) \& Sample FPR}: Fraction of held-out nominal flights (or pre-attack segments $t_w\leq t_m<t_0$) with any alarm, plus sample-level false positive rate.
+ \item \emph{Clean Detection Rate ($P_D$) \& Delay ($D_f$)}: Fraction of attacked flights with zero pre-onset false alarms that trigger at least one post-onset alarm, and first-alarm latency $D_f=t_a-t_0$.
+ \item \emph{Sample-Level Quality}: Unlatched F1, ROC-AUC, and PR-AUC across full post-warmup traces.
+\end{itemize}
+We evaluate two strictly out-of-sample thresholds fit on each training nominal fold: \code{0pct\_Train\_FAR} ($1.02\times$ the training nominal maximum, adding a $2\%$ tie-breaking margin above the empirical training peak to target flight-level event triggering—noting that finite-sample order statistics yield non-zero held-out flight FAR) and \code{1pct\_Sample\_FAR} (99th training sample percentile, evaluating continuous sample-level F1 where binomial accumulation $1-(1-0.01)^N$ nears 100\% flight false alerts over $N\approx 550$--$3{,}000$ samples).

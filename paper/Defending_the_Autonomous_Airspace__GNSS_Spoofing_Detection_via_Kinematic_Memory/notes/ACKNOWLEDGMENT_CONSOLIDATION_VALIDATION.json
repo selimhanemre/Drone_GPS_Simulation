@@ -1,0 +1,27 @@
+{
+  "base_project": "GNSS_12_Page_AI_Disclosure_Biography_LaTeX.zip",
+  "page_count": 12,
+  "acknowledgment_page": 11,
+  "acknowledgment_column": "left",
+  "acknowledgment_paragraphs": 1,
+  "AI_disclosure_printed_lines": 5,
+  "AI_disclosure_lines": [
+    "Center. OpenAI GPT-6 Astra assisted with writing, literature",
+    "synthesis, code interpretation, mathematical exposition, and",
+    "figures. The authors developed the research, supplied the",
+    "data, and retain responsibility for all analyses, interpretations,",
+    "and final content."
+  ],
+  "only_existing_files_changed": [
+    "GNSS_12_Page_Paper/Example_2027.pdf",
+    "GNSS_12_Page_Paper/Example_2027.tex"
+  ],
+  "pages_2_through_10_text_unchanged": true,
+  "page_1_change": "Automatic table-of-contents reference page updated from 12 to 11 after reflow.",
+  "all_source_outside_acknowledgment_unchanged": true,
+  "figures_equations_data_author_order_biographies_references_sources_unchanged": true,
+  "font_size_margins_and_reference_spacing_unchanged": true,
+  "unresolved_references": false,
+  "overfull_boxes": false,
+  "visual_review": "Pages 11 and 12 rendered with pdftoppm and inspected."
+}

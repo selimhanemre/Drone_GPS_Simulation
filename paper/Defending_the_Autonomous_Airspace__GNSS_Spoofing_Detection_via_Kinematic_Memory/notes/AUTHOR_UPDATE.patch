@@ -1,0 +1,270 @@
+--- before/Example_2027.tex
++++ after/Example_2027.tex
+@@ -39,27 +39,17 @@
+ \newcommand{\code}[1]{\texttt{#1}}
+ \newcommand{\ind}{\mathbf{1}}
+ \pdfminorversion=7
+-\hypersetup{pdftitle={Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory},pdfauthor={Selimhan Dagtas; Abdelrahman Elfikky; Muzakkir Mohammed}}
++\hypersetup{pdftitle={Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory},pdfauthor={Selimhan Dagtas; Abdelrahman Elfikky; Muzakkiruddin Ahmed Mohammed}}
+ \begin{document}
+ \title{Defending the Autonomous Airspace: GNSS Spoofing Detection via Kinematic Memory}
+ \author{%
+-Selimhan Dagtas\\
+-University of Arkansas Little Rock\\
+-2801 S. University Ave.\\
+-Little Rock, AR 72204\\
+-sedagtas@ualr.edu
+-\and
+-Abdelrahman Elfikky\\
+-University of Arkansas Little Rock\\
+-2801 S. University Ave.\\
+-Little Rock, AR 72204\\
+-aelfikky1@ualr.edu
+-\and
+-Muzakkir Mohammed\\
+-University of Arkansas Little Rock\\
+-2801 S. University Ave.\\
+-Little Rock, AR 72204\\
+-mmohammed6@ualr.edu
++\begin{tabular}{@{}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{}}
++Selimhan Dagtas & Abdelrahman Elfikky & Muzakkiruddin Ahmed Mohammed\\
++sedagtas@ualr.edu & aelfikky1@ualr.edu & mmohammed6@ualr.edu
++\end{tabular}\\[5pt]
++School of Computer and Information Sciences\\
++University of Arkansas at Little Rock\\
++Little Rock, Arkansas, USA
+ \thanks{\footnotesize 979-8-3195-1048-8/27/$\$31.00$ \copyright2027 IEEE}}
+ \maketitle
+ \thispagestyle{plain}\pagestyle{plain}
+@@ -77,16 +67,13 @@
+ \input{sections/08_conclusion}
+ \par
+ \noindent\begin{minipage}{\columnwidth}
++% Cancel the legacy negative skip here to prevent heading/body overlap.
+ \acknowledgements
++\vspace{3.5mm}
+ This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center.\par
+ \end{minipage}
+ \par
+-\thebiography
+-\noindent\textbf{Selimhan Dagtas} is affiliated with the University of Arkansas Little Rock.\\
+-\textbf{Abdelrahman Elfikky} is affiliated with the University of Arkansas Little Rock.\\
+-\textbf{Muzakkir Mohammed} is affiliated with the University of Arkansas Little Rock.
+-% Only affiliation information is included: verified individual biographies and
+-% headshots were not supplied. See notes/AUTHOR_CHECKS.md before submission.
++\input{sections/09_biographies}
+ \bibliographystyle{IEEEtran}
+ \begin{thebibliography}{99}
+ \input{references_manual}
+--- before/figure_sources/results_floats.tex
++++ after/figure_sources/results_floats.tex
+@@ -0,0 +1,53 @@
++% Result floats are queued near the end of experimental setup for timely placement.
++% Queue wide result illustrations early, preserving their numbering and order.
++\begin{table*}[!t]
++\centering
++\caption{Archived results across ten flights per condition. F1 uses latched predictions. Delay is conditional on detection with no recorded false alert and is measured from the 20 s label boundary, not a verified injection onset. $n_D$ is the number of contributing flights.}
++\label{tab:results}
++\begin{tabular}{@{}llrrrr@{}}
++\toprule
++Condition & Detector & Mean F1 & Mean delay (s) & $n_D$ & False-alert flights\\
++\midrule
++Nominal & Isolation Forest & 0.000$^a$ & --- & 0 & 10\\
++ & Leaky CUSUM & 0.000$^a$ & --- & 0 & 0\\
++ & Upper-$z$ (Mahalanobis) & 0.000$^a$ & --- & 0 & 0\\
++\midrule
++Step & Isolation Forest & 0.986 & 3.200 & 1 & 9\\
++ & Leaky CUSUM & 0.823 & 8.858 & 10 & 0\\
++ & Upper-$z$ (Mahalanobis) & 0.676 & 14.688 & 10 & 0\\
++\midrule
++Ramp & Isolation Forest & 0.990 & 0.320 & 2 & 8\\
++ & Leaky CUSUM & 0.739 & 12.406 & 10 & 0\\
++ & Upper-$z$ (Mahalanobis) & 0.574 & 17.942 & 10 & 0\\
++\midrule
++Stealth & Isolation Forest & 0.994 & 0.160 & 3 & 7\\
++ & Leaky CUSUM & 0.538 & 18.968 & 10 & 0\\
++ & Upper-$z$ (Mahalanobis) & 0.000 & ---$^b$ & 0 & 0\\
++\bottomrule
++\end{tabular}
++\parbox{\textwidth}{\footnotesize $^a$Attack-class F1 is uninformative for nominal-only labels; zeros retain the software convention. $^b$No detection in the retained stealth records. A missing delay is not a zero delay. Counts and means are from the archived per-flight records~\cite{projectresults}.}
++\end{table*}
++
++\begin{figure*}[!t]
++\centering
++\includegraphics[width=\textwidth]{figures/stealth_residual.pdf}
++\includegraphics[width=\textwidth]{figures/stealth_z.pdf}
++\includegraphics[width=\textwidth]{figures/stealth_cusum.pdf}
++\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. The dotted vertical line marks attack start at 25 s; the evaluation-label boundary is not drawn.}
++\label{fig:stealth}
++\end{figure*}
++
++\begin{figure*}[!t]
++\centering
++\includegraphics[width=\textwidth]{figures/cusum_profiles.pdf}
++\caption{Representative unlatched CUSUM states in the required condition order. Paths are preserved from the original vector export. The original upper display limit of 30 is retained; an off-scale peak is not reconstructed or interpreted quantitatively.}
++\label{fig:cusumprofiles}
++\end{figure*}
++
++\begin{figure*}[!t]
++\centering
++\includegraphics[width=\textwidth]{figures/navigation_error.pdf}
++\caption{East-axis EKF estimation error against simulator ground truth, not physical displacement from the commanded route. The curves preserve the supplied vector traces. No mitigation action or safe recovery is demonstrated by this figure.}
++\label{fig:error}
++\end{figure*}
++
+--- before/sections/03_threat_model.tex
++++ after/sections/03_threat_model.tex
+@@ -10,11 +10,11 @@
+  p'=p+b_p(\tau),\qquad v'=v+b_v(\tau).
+  \label{eq:injection}
+ \end{equation}
+-The code implements position bias as a longitude offset using the local latitude and an Earth-radius constant of $6{,}378{,}137$ m. The four profiles are specified in Table~\ref{tab:attacks}. ``Ramp'' refers to a linear increase in velocity bias and therefore a quadratic increase in position bias, not a linear position offset.
++The code implements position bias as a longitude offset using the local latitude and an Earth-radius constant of $6{,}378{,}137$ m. The four profiles in the archived release are specified in Table~\ref{tab:attacks}. ``Ramp'' refers to a linear increase in velocity bias and therefore a quadratic increase in position bias, not a linear position offset.
+ 
+ \begin{table}[t]
+ \centering
+-\caption{Implemented east-axis biases for $\tau>0$. All offsets are zero before injection; the nominal condition remains zero.}
++\caption{Archived injector biases for $\tau>0$. All offsets are zero before injection; nominal remains zero. The author-reported repeated-step schedule is distinguished in Section~\ref{sec:repeatedstep}.}
+ \label{tab:attacks}
+ \begin{tabular}{@{}lcc@{}}
+ \toprule
+@@ -28,17 +28,17 @@
+ \end{tabular}
+ \end{table}
+ 
+-The step profile applies both a 15 m position jump and a 5 m/s velocity jump. After onset, its constant position and velocity offsets are not mutually consistent: $d b_p/d\tau=0$ while $b_v=5$. The ramp and stealth profiles instead satisfy $d b_p/d\tau=b_v$ and $d b_v/d\tau=a$, with $a=0.25$ and $0.05$ m/s$^2$, respectively. These distinctions are retained rather than replacing the actual step condition with a different, physically consistent attack.
++The released step profile applies both a 15 m position jump and a 5 m/s velocity jump. After onset, its constant position and velocity offsets are not mutually consistent: $d b_p/d\tau=0$ while $b_v=5$. The ramp and stealth profiles instead satisfy $d b_p/d\tau=b_v$ and $d b_v/d\tau=a$, with $a=0.25$ and $0.05$ m/s$^2$, respectively. This fixed-offset implementation is retained as the archived definition; the authors' subsequent account of recurrent steps is addressed separately in Section~\ref{sec:repeatedstep}.
+ 
+ \begin{figure*}[t]
+ \centering
+ \includegraphics[width=\columnwidth]{figures/attack_position.pdf}\hfill
+ \includegraphics[width=\columnwidth]{figures/attack_velocity.pdf}
+-\caption{Analytical profiles generated from the injector equations: east-position bias (left) and east-velocity bias (right). These curves are commanded measurement offsets, not measured vehicle displacement. The horizontal origin is the injector onset, independent of the archived evaluation time conventions.}
++\caption{Analytical profiles generated from the archived injector equations: east-position bias (left) and east-velocity bias (right). These curves are commanded measurement offsets, not measured vehicle displacement. The horizontal origin is the injector onset. The Step curve represents the released fixed-offset rule, not the author-reported recurrent-step schedule in Section~\ref{sec:repeatedstep}.}
+ \label{fig:attacks}
+ \end{figure*}
+ 
+ \subsection{Stealth Spoofing and Observability}
+-A persistent velocity-bias slope can create acceleration disagreement, but acceleration-only monitoring cannot detect every position manipulation. For example, a consistent position bias $b_p=c\tau$ and velocity bias $b_v=c$ adds no acceleration after onset. No amount of accumulation can recover evidence absent from the feature. In the implemented magnitude proxy, direction is also discarded, so the acceleration-bias magnitude need not equal the observed mismatch. Figure~\ref{fig:attacks} therefore defines the inputs to the experiment, not a universal ordering of detector difficulty.
++A persistent velocity-bias slope can create acceleration disagreement, but acceleration-only monitoring cannot detect every position manipulation. For example, a consistent position bias $b_p=c\tau$ and velocity bias $b_v=c$ adds no acceleration after onset. No amount of accumulation can recover evidence absent from the feature. In the implemented magnitude proxy, direction is also discarded, so the acceleration-bias magnitude need not equal the observed mismatch. Figure~\ref{fig:attacks} therefore defines the archived injector inputs, not a universal ordering of detector difficulty.
+ 
+ The injector executable uses a 25 s delay relative to its first received message, measured with wall-clock time. The evaluation uses a separate log-relative time origin. Section~\ref{sec:timing} preserves this distinction when interpreting the 20 s evaluation boundary and the original 25 s figure marker.
+--- before/sections/04_methodology.tex
++++ after/sections/04_methodology.tex
+@@ -10,6 +10,20 @@
+ \end{figure*}
+ 
+ The extraction stage reads GNSS velocity, body-axis accelerometer values, EKF local position, ground-truth position, and estimator diagnostic topics from ULog files. The synchronization stage removes duplicate timestamps, resamples to 20 ms bins, linearly interpolates missing values, and discards incomplete rows. Its retained time axis starts at the first complete sample. Evaluation then keeps samples with $t\leq50$ s~\cite{projectcode}. Although the helper is named ``crash truncation,'' it applies a fixed time limit, not a detected-crash boundary.
++
++\subsection{Repeated-Step Protocol and Interpretation}\label{sec:repeatedstep}
++Unlike a persistent bias introduced once, recurrent steps introduce further discontinuities. For the representative Step trace in Figure~\ref{fig:error}, the authors report position-bias steps every 8 s, directed opposite to the spoof-induced velocity drift. The objective was to model an attacker who repeatedly revises the false position rather than retaining one offset.
++
++Let $\tau_j$ denote a reported update time, $\Delta p_j$ its signed change in position bias, and $v_d$ the signed velocity drift. The reported timing and direction constraints are
++\begin{equation}
++ \tau_{j+1}-\tau_j=8\ \mathrm{s},\qquad \Delta p_j v_d<0.
++ \label{eq:repeatstep}
++\end{equation}
++The 8 s interval is a scenario parameter, not a measured real-world frequency or EKF recovery time. These constraints do not determine the first update time or individual amplitudes, nor imply access to the estimator's internal state.
++
++The intended stress on navigation correction is repeated disagreement between position and velocity evidence. A velocity-biased prediction can gradually displace the position estimate; a counter-directed position update, if assimilated, can move that estimate back, after which the velocity bias can again promote divergence. This can produce repeated growth and drops in absolute estimation error without instantaneous physical relocation of the UAV. It is a plausible mechanism, not proof that each step is accepted or an innovation gate bypassed. Moreover, the CUSUM input is the acceleration-magnitude residual, not position error. A position-only step need not directly create a GNSS-velocity derivative, so repeated drops in Figure~\ref{fig:error} do not require corresponding peaks in Figure~\ref{fig:cusumprofiles}.
++
++\emph{Protocol provenance.} The archived injector in release v0.1.1 instead applies fixed 15 m and 5 m/s offsets and does not specify an 8 s counter-step schedule~\cite{projectcode}. The repeated-step description above is therefore author-reported, not independently reproduced from that release. The generating injector revision and timestamped measurement changes are needed to reconcile the two accounts and distinguish injected steps from estimator resets. Neither the archived profiles in Table~\ref{tab:attacks} and Figure~\ref{fig:attacks} nor the existing results are silently redefined as evidence of the reported schedule.
+ 
+ \subsection{Physical Residual and Implemented Proxy}
+ The ideal physical comparison uses navigation-frame acceleration. With body-frame specific force $\mathbf f$ and bias $\mathbf b$, body-to-navigation rotation $R$, and navigation-frame gravity $\mathbf g$, the inertial acceleration and residual are
+--- before/sections/05_experimental_setup.tex
++++ after/sections/05_experimental_setup.tex
+@@ -27,6 +27,8 @@
+ \end{table}
+ 
+ The same nominal flights are used for fitting and nominal evaluation. The nominal results are therefore in-sample operating observations, not held-out false-alarm estimates. No independent threshold-calibration split, matched false-alert-rate sweep, or new experiment is inferred from the archive. The supplementary source package preserves the supplied aggregate values and a numeric transcription of the 120 per-flight detector records.
++
++\input{figure_sources/results_floats}
+ 
+ \subsection{Timing and Label Conventions}\label{sec:timing}
+ In every attacked record, the evaluation assigns
+--- before/sections/06_results.tex
++++ after/sections/06_results.tex
+@@ -6,58 +6,6 @@
+ 
+ 
+ 
+-
+-% Queue wide result illustrations early, preserving their numbering and order.
+-\begin{table*}[!t]
+-\centering
+-\caption{Archived results across ten flights per condition. F1 uses latched predictions. Delay is conditional on detection with no recorded false alert and is measured from the 20 s label boundary, not a verified injection onset. $n_D$ is the number of contributing flights.}
+-\label{tab:results}
+-\begin{tabular}{@{}llrrrr@{}}
+-\toprule
+-Condition & Detector & Mean F1 & Mean delay (s) & $n_D$ & False-alert flights\\
+-\midrule
+-Nominal & Isolation Forest & 0.000$^a$ & --- & 0 & 10\\
+- & Leaky CUSUM & 0.000$^a$ & --- & 0 & 0\\
+- & Upper-$z$ (Mahalanobis) & 0.000$^a$ & --- & 0 & 0\\
+-\midrule
+-Step & Isolation Forest & 0.986 & 3.200 & 1 & 9\\
+- & Leaky CUSUM & 0.823 & 8.858 & 10 & 0\\
+- & Upper-$z$ (Mahalanobis) & 0.676 & 14.688 & 10 & 0\\
+-\midrule
+-Ramp & Isolation Forest & 0.990 & 0.320 & 2 & 8\\
+- & Leaky CUSUM & 0.739 & 12.406 & 10 & 0\\
+- & Upper-$z$ (Mahalanobis) & 0.574 & 17.942 & 10 & 0\\
+-\midrule
+-Stealth & Isolation Forest & 0.994 & 0.160 & 3 & 7\\
+- & Leaky CUSUM & 0.538 & 18.968 & 10 & 0\\
+- & Upper-$z$ (Mahalanobis) & 0.000 & ---$^b$ & 0 & 0\\
+-\bottomrule
+-\end{tabular}
+-\parbox{\textwidth}{\footnotesize $^a$Attack-class F1 is uninformative for nominal-only labels; zeros retain the software convention. $^b$No detection in the retained stealth records. A missing delay is not a zero delay. Counts and means are from the archived per-flight records~\cite{projectresults}.}
+-\end{table*}
+-
+-\begin{figure*}[!t]
+-\centering
+-\includegraphics[width=\textwidth]{figures/stealth_residual.pdf}
+-\includegraphics[width=\textwidth]{figures/stealth_z.pdf}
+-\includegraphics[width=\textwidth]{figures/stealth_cusum.pdf}
+-\caption{Representative first stealth flight, redrawn from the supplied vector export. Top: residual before and after the final 25-sample mean. Middle: standardized feature, upper-$z$ threshold, and the analytical constant-input CUSUM boundary. Bottom: unlatched cumulative state. The dotted vertical line marks attack start at 25 s; the evaluation-label boundary is not drawn.}
+-\label{fig:stealth}
+-\end{figure*}
+-
+-\begin{figure*}[!t]
+-\centering
+-\includegraphics[width=\textwidth]{figures/cusum_profiles.pdf}
+-\caption{Representative unlatched CUSUM states in the required condition order. Paths are preserved from the original vector export. The original upper display limit of 30 is retained; an off-scale peak is not reconstructed or interpreted quantitatively.}
+-\label{fig:cusumprofiles}
+-\end{figure*}
+-
+-\begin{figure*}[!t]
+-\centering
+-\includegraphics[width=\textwidth]{figures/navigation_error.pdf}
+-\caption{East-axis EKF estimation error against simulator ground truth, not physical displacement from the commanded route. The curves preserve the supplied vector traces. No mitigation action or safe recovery is demonstrated by this figure.}
+-\label{fig:error}
+-\end{figure*}
+ 
+ \subsection{Nominal, Step, and Ramp Conditions}
+ In nominal flight, upper-$z$ and CUSUM each have zero recorded false-alert flights, whereas Isolation Forest has ten. Because these nominal data also fit the detectors, this finding is not an independent generalization test. Nevertheless, it directly shows that the selected forest threshold combined with latching does not provide a clean nominal operating point in this corpus. A single unusual sample can cause the rest of a flight to remain in alarm.
+@@ -85,6 +33,6 @@
+  e_k=|\widehat p_k-p_k|.
+  \label{eq:error}
+ \end{equation}
+-It measures east-axis navigation estimation error. The representative ramp and stealth traces increase, while the step trace includes abrupt drops. Such drops cannot be described as instantaneous physical corrections of the UAV; their cause requires inspection of estimator states and reset information. Although corrupted estimates can drive unwanted motion, actual trajectory displacement relative to the commanded route is a different quantity and is not established by this plot.
++It measures east-axis navigation estimation error. The representative ramp and stealth traces increase, while the step trace includes abrupt drops. The author-reported counter-directed, 8 s step sequence offers a possible explanation, as discussed in Section~\ref{sec:repeatedstep}; attribution of individual drops still requires aligned injector events and estimator-reset information. The drops are not instantaneous physical corrections of the UAV. Although corrupted estimates can drive unwanted motion, actual trajectory displacement relative to the commanded route is a different quantity and is not established by this plot.
+ 
+ 
+--- before/sections/09_biographies.tex
++++ after/sections/09_biographies.tex
+@@ -0,0 +1,13 @@
++% Author-supplied biographies and photographs. Author order follows the title.
++\thebiography
++\begin{biographywithpic}{Selimhan Dagtas}{authors/selimhan_dagtas.jpg}
++received his bachelor's degree in Aerospace Engineering from Middle East Technical University, Turkey, in 2023 and his master's degree in Information Science from the University of Arkansas at Little Rock in 2025. He is currently pursuing a Ph.D. in Information Science at the University of Arkansas at Little Rock. His research focuses on robust and efficient algorithms for single-UAV and UAV-swarm operations. He applies data science and cybersecurity techniques to improve the operational reliability and resilience of unmanned aerial systems.
++\end{biographywithpic}
++
++\begin{biographywithpic}{Abdelrahman Elfikky}{authors/abdelrahman_elfikky.jpg}
++received his Ph.D. in Electrical and Computer Engineering from the University of California, Santa Cruz, USA, in 2024. He is currently an Assistant Professor of Computer Science at the University of Arkansas at Little Rock. Previously, he was a Postdoctoral Researcher in Electrical and Computer Engineering at the University of California, Santa Cruz. His research focuses on artificial intelligence, machine learning, deep learning, and trustworthy AI, with particular emphasis on anomaly detection, cybersecurity, continual learning, and efficient AI for edge and resource-constrained systems. His work investigates methods for improving the robustness, reliability, adaptability, and computational efficiency of intelligent systems operating under imperfect, changing, or adversarial conditions. His research also covers representation learning, data quality, and AI-driven decision-making in cyber-physical and data-intensive applications.
++\end{biographywithpic}
++
++\begin{biographywithpic}{Muzakkiruddin Ahmed Mohammed}{authors/muzakkiruddin_ahmed_mohammed.jpg}
++is pursuing a Ph.D. in Computer and Information Science at the University of Arkansas at Little Rock, USA. He received his M.S. in Information Quality from the same university in 2025 and holds a bachelor's degree in Electrical and Electronics Engineering. He serves as an Instructor and Researcher with the CDOIQ Program and as an AI Lead at the Center for Entity Resolution and Information Quality (ERIQ). His research focuses on artificial intelligence, large language models (LLMs), industrial data, data governance, agentic AI, model quantization, data architecture, and data integration, with particular emphasis on applying AI and LLMs to industrial data management, data quality, and enterprise data systems.
++\end{biographywithpic}

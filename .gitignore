@@ -7,3 +7,17 @@ venv/
 Thumbs.db
 .env
 .env.*
+
+# LaTeX build intermediates (regenerate via build.sh)
+paper/**/*.aux
+paper/**/*.log
+paper/**/*.fls
+paper/**/*.fdb_latexmk
+paper/**/*.out
+paper/**/*.toc
+paper/**/*.synctex.gz
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.lof
+paper/**/*.lot
+paper/**/Example_2027.pdf

@@ -1,23 +1,30 @@
 cff-version: 1.2.0
-message: "Please cite this versioned original research code and simulation dataset. The associated manuscript has no confirmed publication DOI in this release."
+message: "Please cite this versioned research codebase, SITL corpora, and IEEE Aerospace manuscript."
 type: software
 title: "Drone GPS Simulation"
-version: 0.1.1
-date-released: "2026-10-02"
+version: 0.2.0
+date-released: "2026-12-13"
 authors:
   - family-names: Dagtas
     given-names: Selimhan
+    email: sedagtas@ualr.edu
+    affiliation: "University of Arkansas at Little Rock"
   - family-names: Mohammed
     given-names: Muzakkiruddin Ahmed
+    email: mmohammed6@ualr.edu
+    affiliation: "University of Arkansas at Little Rock"
   - family-names: Elfikky
     given-names: Abdelrahman
+    email: aelfikky1@ualr.edu
+    affiliation: "University of Arkansas at Little Rock"
 repository-code: "https://github.com/selimhanemre/Drone_GPS_Simulation"
-url: "https://github.com/selimhanemre/Drone_GPS_Simulation/releases/tag/v0.1.1"
+url: "https://github.com/selimhanemre/Drone_GPS_Simulation/releases/tag/v0.2.0"
 license: MIT
 keywords:
-  - GNSS
-  - spoofing detection
+  - GNSS spoofing detection
+  - UAV navigation security
   - PX4
-  - simulation
-  - research software
-abstract: "Original code, 40 PX4 simulation flight logs, processed data, and supplied results associated with Defending the Autonomous Airspace: Real-Time Defense of Stealthy GNSS Spoofing via Kinematic Memory. Project files are preserved from the contributor-supplied archive."
+  - Gazebo
+  - strapdown kinematics
+  - leaky CUSUM
+abstract: "PX4-Gazebo SITL spoofing injection orchestrator, strictly causal telemetry extraction/resampling pipeline, two-corpus (40 baseline + 47 agile/noisy operational) flight datasets, cross-validated matched-FAR evaluation suite, and revised IEEE Aerospace Conference manuscript for Defending the Autonomous Airspace: Stealthy GNSS Spoofing Detection via Kinematic Memory."

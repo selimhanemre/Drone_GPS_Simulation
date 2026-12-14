@@ -1,0 +1,29 @@
+{
+  "base_archive": "GNSS_12_Page_25s_LaTeX.zip",
+  "pdf_pages": 12,
+  "author_metadata": "Selimhan Dagtas; Muzakkiruddin Ahmed Mohammed; Abdelrahman Elfikky",
+  "research_sections_byte_identical": true,
+  "figures_and_data_byte_identical": true,
+  "other_biographies_byte_identical": true,
+  "original_class_byte_identical": true,
+  "protected_file_count": 60,
+  "unchanged_rendered_pages": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "first_page_change": "Table of contents: references now begin on page 12.",
+  "overfull_boxes": 0,
+  "unresolved_citations_or_references": 0,
+  "clean_rebuild_success": true,
+  "disclosure": "OpenAI GPT-6 Astra assisted with language refinement, manuscript drafting and organization, literature synthesis, code interpretation, mathematical exposition, and figure preparation. The authors developed the underlying research and supplied the original experimental data. They retain responsibility for verifying all analyses, interpretations, and substantive content of the final manuscript.",
+  "biography": "Selimhan Dagtas received his bachelor's degree in Aerospace Engineering from Middle East Technical University, Turkey, in 2023 and his master's degree in Information Science from the University of Arkansas at Little Rock in 2025. He is currently pursuing a Ph.D. in Information Science at the University of Arkansas at Little Rock. His research focuses on developing robust and efficient algorithms for single-drone and drone-swarm operations. At the COSMOS Research Center, he worked primarily with the Bias and Toxicity teams, developing data engineering pipelines to extract and analyze data on how modern social media algorithms handle and distribute content. His expertise lies in applying data science and cybersecurity techniques to support the reliable and secure operation of UAV systems. His dual background in aerospace engineering and data engineering provides a strong foundation for researching and developing advanced algorithms for autonomous drone systems.",
+  "bibliography_inter_entry_space_pt": 0,
+  "new_experiments_or_recalculations": false
+}

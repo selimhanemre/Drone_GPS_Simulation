@@ -1,0 +1,85 @@
+% Main file. Compile with: latexmk -pdf Example_2027.tex
+% Original IEEE Aerospace class and numbering conventions retained; author order updated by request.
+\documentclass[twocolumn,letterpaper]{IEEEAerospaceCLS}
+\usepackage[]{graphicx}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{algorithm,algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+% Compatibility shim: current hyperref calls the two-argument caption API,
+% while the supplied class declares a three-argument maker. Keep the class
+% untouched and preserve its intended 10-point, centered caption conventions.
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\figurestring
+    \vskip5pt
+    \setbox\@tempboxa\hbox{\normalsize #1.~ #2}%
+    \ifdim\wd\@tempboxa>\hsize
+      \parbox[t]{\hsize}{\centering\normalsize #1.~ #2}%
+    \else
+      \hbox to\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi
+  \else
+    \begin{center}\normalsize #1.~ \textrm{#2}\end{center}%
+    \vskip8pt
+  \fi}
+\makeatother
+% The legacy class selects its text font at document start. Initialize
+% booktabs' em/ex-based rule dimensions only after that font is active.
+\AtBeginDocument{%
+  \setlength{\heavyrulewidth}{.08em}%
+  \setlength{\lightrulewidth}{.05em}%
+  \setlength{\cmidrulewidth}{.03em}%
+  \setlength{\belowrulesep}{.65ex}%
+  \setlength{\aboverulesep}{.4ex}%
+  \setlength{\cmidrulekern}{.5em}%
+  \setlength{\defaultaddspace}{.5em}}
+\newcommand{\ignore}[1]{}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ind}{\mathbf{1}}
+\pdfminorversion=7
+\hypersetup{pdftitle={Defending the Autonomous Airspace: Stealthy GNSS Spoofing Detection via Kinematic Memory},pdfauthor={Selimhan Dagtas; Muzakkiruddin Ahmed Mohammed; Abdelrahman Elfikky}}
+\begin{document}
+\title{Defending the Autonomous Airspace: Stealthy GNSS Spoofing Detection via Kinematic Memory}
+\author{%
+\begin{tabular}{@{}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{}}
+Selimhan Dagtas & Muzakkiruddin Ahmed Mohammed & Abdelrahman Elfikky\\
+sedagtas@ualr.edu & mmohammed6@ualr.edu & aelfikky1@ualr.edu
+\end{tabular}\\[5pt]
+School of Computer and Information Sciences\\
+University of Arkansas at Little Rock\\
+2801 University Ave.\\
+Little Rock, AR 72204
+\thanks{\footnotesize 979-8-3195-1048-8/27/$\$31.00$ \copyright2027 IEEE}}
+\maketitle
+\thispagestyle{plain}\pagestyle{plain}
+\begin{abstract}
+Global Navigation Satellite System (GNSS) spoofing can mislead an autonomous unmanned aerial vehicle (UAV) without interrupting message delivery. Weak, persistent spoofing is especially difficult to catch because individual measurements remain within normal instantaneous bounds. This paper investigates \emph{kinematic memory}: pairing a GNSS--inertial measurement unit (IMU) consistency residual with sequential change detection. We evaluate both an uncompensated two-dimensional (2D) horizontal magnitude proxy and a GNSS-independent, gyro-propagated three-dimensional (3D) strapdown velocity-increment residual that removes gravity and avoids Extended Kalman Filter (EKF) attitude absorption. Evaluation spans two PX4--Gazebo software-in-the-loop corpora: a 40-flight baseline corpus covering nominal, step, ramp, and low-acceleration ($0.05~\text{m/s}^2$) stealth conditions, and a simulator-timestamp-synchronized 47-flight operational corpus featuring agile 3D figure-8 maneuvers up to $7.1~\text{m/s}$ under 10~Hz Gauss--Markov GNSS noise ($\sigma_p=0.5~\text{m}$, $\sigma_v=0.08~\text{m/s}$). All detectors execute strictly causally and are benchmarked with 5-fold out-of-sample cross-validation at matched nominal false-alarm rates (FAR) against PX4's native EKF2 innovation gate, a standardized EKF2 $\chi^2$ sequential monitor, exponentially weighted moving average (EWMA), non-leaky CUSUM, and Isolation Forest. On the 40-flight baseline at matched zero-training-FAR (\code{0pct\_Train\_FAR}), 3D strapdown leaky CUSUM achieves 100\% clean detection across step ($0.006~\text{s}$), ramp ($0.85~\text{s}$), and stealth ($2.49~\text{s}$) attacks, while PX4's native gate ($\text{TR}>1.0$) misses all stealth flights ($0\%$). Under agile 3D maneuvers and noisy GNSS, PX4's native gate, standardized EKF2 $\chi^2$ accumulation, and the 2D proxy all score $0\%$ clean stealth detection. By contrast, 3D strapdown leaky CUSUM achieves $100\%$ clean detection across step ($0.008~\text{s}$), periodic-step ($0.012~\text{s}$), ramp ($1.11~\text{s}$), and stealth ($5.22~\text{s}$ mean, $4.81~\text{s}$ median) attacks at $6.7\%$ held-out nominal FA ($0\%$ pre-attack FA across all four attack modes), outperforming 3D EWMA ($87.5\%$ clean stealth $P_D$, $12.5\%$ pre-attack FA) and single-sample 3D upper-$z$ ($62.5\%$, $21.03~\text{s}$) while running in $0.58~\mu\text{s}$ per sample.
+\end{abstract}
+\tableofcontents
+\input{sections/01_introduction}
+\input{literature_review}
+\input{sections/03_threat_model}
+\input{sections/04_methodology}
+\input{sections/05_experimental_setup}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+\par
+\raggedbottom
+\noindent\begin{minipage}{\columnwidth}
+% Cancel the legacy negative skip here to prevent heading/body overlap.
+\acknowledgements
+\vspace{3.5mm}
+This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center. OpenAI GPT-6 Astra and Google Gemini 4 Hydrogen assisted with editing, literature synthesis, code interpretation, mathematical exposition, and figure and table formatting across the Abstract and Sections~1--8. The authors conceived the study, designed and executed all experiments, supplied the data, verified every result, and retain responsibility for all analyses, interpretations, and final content.\par
+\end{minipage}
+\par
+\input{sections/09_biographies}
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+% Compact inter-entry spacing; preserve the class font, margins, and citation style.
+\setlength{\itemsep}{0pt plus 0.5pt}
+\input{references_manual}
+\end{thebibliography}
+\end{document}

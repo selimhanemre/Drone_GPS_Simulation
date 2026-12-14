@@ -1,0 +1,61 @@
+\section{Results}\label{sec:results}
+\input{figure_sources/results_floats}
+\subsection{Corpus~I: 40-Flight Baseline}
+Table~\ref{tab:results_c1} reports 5-fold out-of-sample \code{0pct\_Train\_FAR} performance across the 40 baseline flights. PX4's operational EKF2 gate ($\mathrm{TR}>1.0$) detects every Step jump in $0.052$~s, misses half of the Ramp attacks (26.88~s delay on the remaining half), and misses all Stealth attacks ($0\%$). Lowering EKF2's test-ratio threshold to match \code{0pct\_Train\_FAR} detects Stealth only after $26.21$~s, while the rate-matched, standardized EKF2 $\chi^2$ sequential baseline ($\lambda_{50}=0.988$) catches $30\%$ of Stealth runs ($2.58$~s). The rate-matched causal 2D proxy also fails on Stealth ($22\%$ detection at $14.33$~s) because turn accelerations drown out $0.05~\text{m/s}^2$.
+
+By contrast, all GNSS-aligned 3D strapdown accumulators detect $100\%$ of Step, Ramp, and Stealth attacks. In Step attacks, the $0.006$~s mean latency reflects causal quantization from the 30~Hz GNSS packet arrival timestamp to the next 50~Hz tick ($0$--$20$~ms). Among 3D detectors, non-leaky CUSUM ($\lambda=1.0$) incurs a $0.20$ held-out nominal false-alarm flight rate by integrating small benign drift, whereas \code{3D Strapdown Leaky CUSUM} cuts nominal false alerts in half to $0.10$ and detects all Step ($0.006$~s), Ramp ($0.85$~s), and Stealth ($2.49$~s) attacks cleanly. Isolation Forest scores $0\%$ at \code{0pct\_Train\_FAR} because its two-sided outlier score flags low-variance hover segments in nominal training data, forcing a prohibitively high threshold. With $(\mu_3,\sigma_3)=(0.0123,0.0095)~\text{m/s}^2$ and mean threshold $h\approx 25.09$, (\ref{eq:boundary}) yields $z>2.00$, or a physical minimum sustained acceleration $a_{\min}=\mu_3+2.00\sigma_3=0.031~\text{m/s}^2$, cleanly below the $0.05~\text{m/s}^2$ Stealth regime.
+
+\subsection{Corpus~II: 47 Agile 3D and Noisy GNSS Flights}
+Table~\ref{tab:results_c2} evaluates 5-fold CV across the 47 simulator-synchronized Corpus~II flights under agile banking and 10~Hz Gauss--Markov noise. PX4's native gate ($\mathrm{TR}>1.0$) catches Step ($0.051$~s) and Periodic Step ($0.052$~s) jumps, yet misses Ramp ($0\%$) and Stealth ($0\%$) completely when position and velocity biases grow smoothly. Even after rate-matching to the same $T=0.62$~s integration horizon ($\lambda_{50}=0.968$), standardized \code{EKF2 Chi2 Leaky CUSUM} catches only $37.5\%$ of Ramp ($23.84$~s) and $0\%$ of Stealth, while \code{2D Proxy Leaky CUSUM} remains at $0\%$ clean Ramp and $0\%$ clean Stealth detection ($6.7\%$ nominal FA).
+
+Figure~\ref{fig:stealth} shows why the 3D residual succeeds on Corpus~II Stealth \code{flight\_01}: the 2D proxy swings past $4~\text{m/s}^2$ during figure-8 turns, while the 3D residual stays near its nominal mean ($\mu_3=0.0243~\text{m/s}^2,\sigma_3=0.0185~\text{m/s}^2$) until spoofing at $30.1$~s drives $S_k$ past threshold ($h=4.94$ in fold~1). Across the 47 flights, \code{3D Strapdown Leaky CUSUM} achieves the highest clean flight-level detection reliability: \textbf{100\% clean detection across all four attack classes---Step ($0.008$~s), Periodic Step ($0.012$~s), Ramp ($1.11$~s), and Stealth ($5.22$~s mean, $4.81$~s median; 0\% pre-attack FA across all 160 attacked CV evaluations)} at $6.7\%$ held-out nominal FA. As in Corpus~I, a $+5$~m/s Step jump induces a $1.25~\text{m/s}^2$ ($\approx 66\sigma$) shift over $T_H=4$~s and triggers on the very first spoofed GNSS packet, so $0.008$--$0.012$~s measures packet-to-50~Hz grid alignment rather than multi-packet delay. By contrast, single-sample \code{3D Upper-z} drops to $62.5\%$ Stealth detection with $21.03$~s mean delay. Crucially, the larger 15-nominal evaluation clarifies the tradeoff between \code{3D EWMA} ($\alpha=0.15$) and \code{3D Leaky CUSUM}: \code{3D EWMA} achieves higher continuous sample-level quality on Stealth (F1 $0.560$, ROC-AUC $0.942$ vs.\ $0.299$ and $0.793$) and triggers slightly earlier on quiet pre-onset segments ($4.73$~s), yet linear integration without a $\beta=1.5$ deadzone causes $12.5\%$ pre-attack false alerts on Stealth ($87.5\%$ clean $P_D$). Non-leaky \code{3D CUSUM} ($\lambda=1.0$) degrades further under agile maneuvers, dropping to $87.5\%$ Step/Ramp and $65\%$ Stealth clean detection ($12.5$--$35\%$ pre-attack FA).
+
+Figure~\ref{fig:cusumprofiles} and Figure~\ref{fig:error} connect detector scores to EKF navigation impact. As explained in Section~\ref{sec:threat}, even a single commanded Step causes PX4 EKF2 to freeze for $\sim 7$~s, reset onto the spoofed fix ($e_k\approx 15$~m), and repeat an 8--9~s timeout-reset sawtooth up to $\sim 55$~m; Periodic Step resets similarly and crosses zero when longitude signs flip; Ramp and Stealth pull EKF east error steadily past 155~m and 31~m. Under \code{1pct\_Sample\_FAR} (Table~\ref{tab:samplefar}), setting $h$ at the 99th training sample percentile guarantees $\sim 80$--$100\%$ unlatched flight false alerts via $1-(1-0.01)^N$ over $N\approx 550$--$3{,}000$ samples, making that policy suited only to per-sample quality comparisons rather than first-alarm flight gating: at that operating point, 3D detectors sustain $0.981$--$0.982$ Ramp F1 and $0.573$--$0.819$ Stealth F1 versus $0.000$ (\code{2D CUSUM}) and $0.011$ (\code{EKF2 Chi2}). Figure~\ref{fig:matchedfar} visualizes both the per-sample ROC dominance of \code{3D EWMA} and the matched-FAR event-detection lead of \code{3D Leaky CUSUM}.
+
+\subsection{Sensitivity, Margin Tradeoff, Ablations, and Runtime}
+Figure~\ref{fig:sensitivity} presents zero-leakage 5-fold CV sensitivity across $(\lambda,\beta)$ on Corpus~II Stealth (\code{0pct\_Train\_FAR} calibrated strictly on training nominal folds). At $(\lambda,\beta)=(0.85,1.5)$, out-of-sample clean Stealth detection matches Table~\ref{tab:results_c2} exactly ($100\%$, $5.22$~s latency, $6.7\%$ nominal FA). Raising $\beta$ to $2.0$ preserves $100\%$ clean detection across $\lambda\in[0.85,1.00]$ with slightly slower triggering ($5.3$--$6.0$~s). Although the noiseless mean-value boundary (\ref{eq:boundary}) requires $z>2.60$ ($0.072~\text{m/s}^2 > 0.05~\text{m/s}^2$) at $\lambda=0.85,h\approx 4.00$, zero-mean velocity noise ($\sigma_v=0.08~\text{m/s}$) superposed on the $0.05~\text{m/s}^2$ shift produces repeated positive noise-assisted excursions above $z=2.60$ that accumulate cleanly past threshold; lowering $\beta\leq 1.0$ with $\lambda\geq 0.85$ increases pre-onset false alarms ($12.5$--$37.5\%$), dropping clean $P_D$ to $62.5$--$87.5\%$. To examine operating margins stricter than $1.02\times$ training maximum ($h=4.78$, $6.7\%$ nominal FA), we swept higher safety multipliers on Corpus~II: $1.10\times$ ($h=5.15$) keeps $100\%$ Stealth detection ($6.40$~s), while $1.20\times$ ($h=5.62$) eliminates all held-out nominal false alarms ($0/15=0.0\%$ FA) while preserving \textbf{100\% clean detection across all four attack classes} (Step $0.008$~s, Periodic Step $0.012$~s, Ramp $1.24$~s, and Stealth $6.93$~s).
+
+Table~\ref{tab:ablations} summarizes three physical ablations on Corpus~II (\code{0pct\_Train\_FAR}). First, horizon $T_H=1.0$~s elevates noise ($\mu_3=0.093~\text{m/s}^2$, Stealth $P_D=25\%$), $T_H=4.0$~s peaks at $100\%$ Stealth detection ($5.22$~s), and $T_H=6.0$~s drops Stealth $P_D$ to $87.5\%$ ($5.99$~s). Second, unaligned 3D vector differencing suffers $\mu_3=0.399~\text{m/s}^2$ from PX4's initial magnetometer yaw offset ($12^\circ$--$23^\circ$, mean $21^\circ$), collapsing clean Ramp and Stealth $P_D$ to $0\%$; post-takeoff Kabsch yaw alignment calibrated over $t_u\in[8,15]$~s restores Ramp detection ($72.5\%$) and per-sample separability ($0.826$ EWMA Stealth AUC) yet still collapses to $7.5\%$ clean Stealth $P_D$ because slow climbs on two flights leave poorly conditioned early velocity increments, spiking $S_k$ to $23.2$ in \code{nominal/flight\_07} (inflating $h$ across training folds) and $71.8$ pre-onset in \code{stealth/flight\_08}---directly illustrating why calibration-free magnitude differencing (\ref{eq:strapdown}) is more reliable. Third, injecting uncompensated synthetic MEMS gyro bias $(b_g,b_g,0)$ simultaneously across roll and pitch (total tilt drift $\sqrt{2}\,b_g$) causes monotonic gravity-projection drift: Stealth $P_D$ falls from $100\%$ ($b_g=0$) to $82.5\%$ ($0.01^\circ/\text{s}$), $70\%$ ($0.02^\circ/\text{s}$), $50\%$ ($0.05^\circ/\text{s}$), and $0\%$ ($0.10^\circ/\text{s}$, $\mu_3=0.177~\text{m/s}^2$). Benchmarking the causal scalar update over 200 replays yields $0.584~\mu\text{s}$/sample on CPU (vs.\ a $20{,}000~\mu\text{s}$ budget at 50~Hz).
+
+\begin{table}[t]
+\centering
+\caption{Sample-level \code{1pct\_Sample\_FAR} comparison (Corpus~II).}
+\label{tab:samplefar}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}Xcccc@{}}
+\toprule
+Detector & \shortstack{Nom.\\FA} & \shortstack{Nom.\\FPR} & \shortstack{Ramp\\F1} & \shortstack{Stealth\\F1}\\
+\midrule
+EKF2 $\chi^2$ Leaky CUSUM & 0.80 & 0.010 & 0.071 & 0.011\\
+2D Proxy Leaky CUSUM & 0.93 & 0.010 & 0.000 & 0.000\\
+3D Strapdown Upper-$z$ & 1.00 & 0.010 & 0.950 & 0.312\\
+3D Strapdown EWMA & 0.93 & 0.011 & 0.981 & \textbf{0.819}\\
+3D Strapdown Leaky CUSUM & 1.00 & 0.010 & \textbf{0.982} & 0.573\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Corpus~II ablations for \code{3D Leaky CUSUM}.}
+\label{tab:ablations}
+{\small\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\columnwidth}{@{}Xcccc@{}}
+\toprule
+Ablation variant & \shortstack{Nom.\\$\mu_3$} & \shortstack{Nom.\\FA} & \shortstack{Ramp\\$P_D$} & \shortstack{Stealth\\$P_D$ ($D_f$ s)}\\
+\midrule
+Horizon $T_H=1.0$~s & 0.093 & 0.07 & 1.00 & 0.25 (21.81)\\
+Horizon $T_H=2.0$~s & 0.047 & 0.07 & 1.00 & 0.75 (14.03)\\
+\textbf{Horizon $T_H=4.0$~s (base)} & 0.024 & 0.07 & \textbf{1.00} & \textbf{1.00} (5.22)\\
+Horizon $T_H=6.0$~s & 0.017 & 0.07 & \textbf{1.00} & 0.88 (5.99)\\
+\midrule
+Geom: Vector unaligned & 0.399 & 0.20 & 0.00 & 0.00 (---)\\
+Geom: Kabsch ($8\text{--}15$~s) & 0.048 & 0.07 & 0.73 & 0.08 (15.07)\\
+\midrule
+Gyro bias $(0.01,0.01,0)^\circ$/s & 0.028 & 0.07 & 1.00 & 0.83 (5.52)\\
+Gyro bias $(0.02,0.02,0)^\circ$/s & 0.040 & 0.07 & 0.95 & 0.70 (6.34)\\
+Gyro bias $(0.05,0.05,0)^\circ$/s & 0.089 & 0.07 & 0.60 & 0.50 (16.76)\\
+Gyro bias $(0.10,0.10,0)^\circ$/s & 0.177 & 0.07 & 0.38 & 0.00 (---)\\
+\bottomrule
+\end{tabularx}}
+\end{table}

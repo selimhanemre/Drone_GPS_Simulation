@@ -1,0 +1,38 @@
+% Editable vector diagram; physical sizes and labels checked in compiled PDF.
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+ font=\fontsize{10}{11}\selectfont,
+ box/.style={draw,rounded corners=1.5pt,align=center,inner sep=3pt},
+ flow/.style={->,line width=.7pt}]
+\draw[dashed,rounded corners=3pt] (0,4.5) rectangle (17.3,7.8);
+\node[anchor=west,font=\fontsize{10}{11}\selectfont\bfseries] at (.1,8.03) {Software-in-the-loop flight};
+\node[box,text width=2.75cm,minimum height=1.05cm] (plant) at (1.8,6.1) {Gazebo UAV\\dynamics + sensors};
+\node[box,text width=2.7cm,minimum height=.9cm] (gnss) at (5.65,6.55) {GNSS NavSat\\position + velocity};
+\node[box,text width=3.0cm,minimum height=.9cm] (inj) at (9.65,6.55) {MITM injector\\spoofing + noise};
+\node[box,text width=3.0cm,minimum height=.85cm] (imu) at (7.15,5.2) {IMU\\accel + gyro};
+\node[box,text width=3.2cm,minimum height=1.15cm] (px4) at (15.2,6.1) {PX4 EKF2 + controller\\navigation and actuation};
+\draw[flow] (plant.east) -- (3.65,6.1) |- (gnss.west);
+\draw[flow] (plant.east) -- (3.65,6.1) |- (imu.west);
+\draw[flow] (gnss.east) -- (inj.west);
+\draw[flow] (inj.east) -- (12.2,6.55) |- ($(px4.west)+(0,.28)$);
+\draw[flow] (imu.east) -- (12.2,5.2) |- ($(px4.west)+(0,-.28)$);
+\draw[flow] (px4.north) -- (15.2,7.35) -- (1.8,7.35) -- (plant.north);
+\node[anchor=south] at (8.7,7.35) {Control feedback};
+\draw[dashed,rounded corners=3pt] (0,-.42) rectangle (17.3,3.95);
+\node[anchor=west,font=\fontsize{10}{11}\selectfont\bfseries] at (.1,4.18) {Causal replay and matched-FAR evaluation};
+\node[box,text width=2.9cm,minimum height=1.05cm] (log) at (1.8,2.25) {Causal 50 Hz sync\\+ GNSS arrival ticks};
+\node[box,text width=3.3cm,minimum height=1.05cm] (feat) at (5.85,2.75) {2D proxy \& 3D gyro\\strapdown residuals};
+\node[box,text width=3.3cm,minimum height=.85cm] (ekflog) at (5.85,1.05) {Logged EKF2 innovations\\TR \& normalized $\chi^2_k$};
+\node[box,text width=3.05cm,minimum height=.85cm] (mah) at (10.55,3.15) {Residual baselines\\Upper-$z$, IsoForest, EWMA, CUSUM};
+\node[box,text width=3.05cm,minimum height=.85cm] (iso) at (10.55,2.0) {3D Leaky CUSUM\\$S_k>h$};
+\node[box,text width=3.05cm,minimum height=.85cm] (cus) at (10.55,.85) {EKF2 baselines\\Native gate \& $\chi^2$ CUSUM};
+\node[box,text width=3.0cm,minimum height=1.1cm] (alarm) at (15.2,2.0) {Unlatched first-alarm\\FAR, delay, AUC};
+\draw[flow] (log.east) -- (3.7,2.25) |- (feat.west);
+\draw[flow] (log.east) -- (3.7,2.25) |- (ekflog.west);
+\draw[flow] (feat.east) -- (8.25,2.75) |- (mah.west);
+\draw[flow] (feat.east) -- (8.25,2.75) |- (iso.west);
+\draw[flow] (ekflog.east) -- (8.25,1.05) |- (cus.west);
+\draw[flow] (mah.east) -- (12.75,3.15) |- ($(alarm.west)+(0,.28)$);
+\draw[flow] (iso.east) -- (alarm.west);
+\draw[flow] (cus.east) -- (12.75,.85) |- ($(alarm.west)+(0,-.28)$);
+\node[align=left,text width=8.7cm,anchor=west] at (.25,-.10) {Out-of-sample CV; truth used only for onset and error};
+\end{tikzpicture}

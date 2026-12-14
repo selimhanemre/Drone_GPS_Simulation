@@ -1,0 +1,14 @@
+--- before/Example_2027.tex
++++ after/Example_2027.tex
+@@ -70,10 +70,8 @@
+ % Cancel the legacy negative skip here to prevent heading/body overlap.
+ \acknowledgements
+ \vspace{3.5mm}
+-This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center.\par
++This research was partially funded by the Arkansas Space Grant Consortium and a NASA EPSCoR project on learning-based space optical links. Additional support was provided through an NVIDIA Academic Grant titled ``Bandwidth-Aware Async Federated LoRA for LLMs over 6G/Edge Links.'' NVIDIA provided computing resources. The authors also acknowledge the support of the UA Little Rock ERIQ Center. OpenAI GPT-6 Astra assisted with writing, literature synthesis, code interpretation, mathematical exposition, and figures. The authors developed the research, supplied the data, and retain responsibility for all analyses, interpretations, and final content.\par
+ \end{minipage}
+-\par\medskip
+-OpenAI GPT-6 Astra assisted with language refinement, manuscript drafting and organization, literature synthesis, code interpretation, mathematical exposition, and figure preparation. The authors developed the underlying research and supplied the original experimental data. They retain responsibility for verifying all analyses, interpretations, and substantive content of the final manuscript.\par
+ \par
+ \input{sections/09_biographies}
+ \bibliographystyle{IEEEtran}

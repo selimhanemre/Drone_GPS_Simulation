@@ -1,0 +1,9 @@
+{
+  "ulog_start_us": 6616000,
+  "ulog_last_us": 78368000,
+  "takeoff_us": 12304000,
+  "flight_duration_after_takeoff_sec": 66.064,
+  "first_spoofed_sim_us": 42436000,
+  "commanded_attack_onset_after_takeoff_sec": 30.132,
+  "detected_attack_onset_after_takeoff_sec": 30.132
+}
